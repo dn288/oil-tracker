@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Oil Market Tracker</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      html:not(.light):not(.dark) {
+        --background: #0b0f17;
+        --card: #121826;
+        --border: #232c3d;
+        --card-border: #232c3d;
+        --foreground: #e6edf3;
+        --muted-foreground: #8b949e;
+        --primary: #3b82f6;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-1: #3b82f6;
+        --chart-2: #f59e0b;
+        --chart-3: #10b981;
+        --chart-4: #ef4444;
+        --chart-5: #a855f7;
+      }
+    }
+    @media (prefers-color-scheme: light) {
+      html:not(.light):not(.dark) {
+        --background: #f8fafc;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --card-border: #e2e8f0;
+        --foreground: #0f172a;
+        --muted-foreground: #64748b;
+        --primary: #2563eb;
+        --success: #16a34a;
+        --warning: #d97706;
+        --error: #dc2626;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --chart-3: #059669;
+        --chart-4: #dc2626;
+        --chart-5: #9333ea;
+      }
+    }
+  </style>
+  <style>
+    .tab-btn[data-active="true"] {
+      border-bottom: 2px solid var(--primary);
+      color: var(--foreground);
+      font-weight: 600;
+    }
+    svg text { font-size: 12px; fill: var(--muted-foreground); }
+    .tooltip-box {
+      pointer-events: none;
+      transition: opacity 0.12s ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="max-w-6xl mx-auto px-4 py-5 space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-xl font-bold tracking-tight">Weekly Oil Market Tracker</h1>
+          <span id="hormuz-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+        </div>
+        <p id="subtitle" class="text-xs text-[var(--muted-foreground)] mt-1"></p>
+      </div>
+      <div class="text-right text-xs text-[var(--muted-foreground)]">
+        <div id="verdict-badge" class="inline-block px-3 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] font-medium text-[var(--foreground)]"></div>
+        <div id="release-meta" class="mt-1"></div>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section id="kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></section>
+
+    <!-- Composite Score Gauge & Weekly Executive Summary -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col justify-between min-w-0">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold">Composite Bull / Bear Score</h2>
+            <span id="score-wow" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+          </div>
+          <div class="flex items-baseline gap-2.5 mt-2">
+            <span id="composite-num" class="text-3xl font-bold font-mono tabular-nums"></span>
+            <span class="text-xs text-[var(--muted-foreground)]">/ 100</span>
+            <span id="composite-rating" class="ml-auto px-2 py-0.5 rounded text-xs font-semibold"></span>
+          </div>
+          <!-- -100 to +100 Gauge Bar -->
+          <div class="mt-3">
+            <div class="relative h-2.5 rounded-full overflow-hidden border border-[var(--border)]"
+                 style="background: linear-gradient(90deg, var(--success) 0%, var(--border) 50%, var(--error) 100%);">
+              <div class="absolute top-0 bottom-0 left-1/2 w-px bg-[var(--foreground)] opacity-40"></div>
+              <div id="gauge-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full border-2 border-[var(--background)] bg-[var(--foreground)] shadow"></div>
+            </div>
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)] font-mono mt-1.5">
+              <span>-100 Glut</span>
+              <span>0 Neutral</span>
+              <span>+100 Shock</span>
+            </div>
+          </div>
+        </div>
+        <div id="composite-breakdown" class="mt-3 pt-2.5 border-t border-[var(--border)] flex justify-between text-xs font-mono text-[var(--muted-foreground)]"></div>
+      </div>
+
+      <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="text-sm font-semibold">Weekly Executive Summary</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Auto-generated · also saved to <code class="font-mono">weekly_brief.md</code></span>
+        </div>
+        <p id="summary-headline" class="text-xs font-medium text-[var(--foreground)] mb-2.5"></p>
+        <ul id="summary-bullets" class="space-y-1.5 text-xs text-[var(--muted-foreground)] leading-relaxed"></ul>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="flex items-center gap-5 border-b border-[var(--border)] overflow-x-auto whitespace-nowrap text-sm">
+      <button class="tab-btn pb-2.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]" data-tab="overview" data-active="true">Prices &amp; Curve</button>
+      <button class="tab-btn pb-2.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]" data-tab="buffers">SPR &amp; Inventories</button>
+      <button class="tab-btn pb-2.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]" data-tab="positioning">CFTC Positioning</button>
+      <button class="tab-btn pb-2.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]" data-tab="geopolitics">Chokepoints &amp; Headlines</button>
+      <button class="tab-btn pb-2.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]" data-tab="history">Weekly Log</button>
+    </nav>
+
+    <!-- TAB 1: Prices & Curve -->
+    <section id="tab-overview" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">Brent vs. WTI Continuous Futures (USD/bbl)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Hover to inspect daily settlement &amp; Brent–WTI spread</p>
+            </div>
+            <div class="flex gap-1.5 text-xs">
+              <button class="range-btn px-2 py-1 rounded border border-[var(--border)]" data-days="30">1M</button>
+              <button class="range-btn px-2 py-1 rounded border border-[var(--border)]" data-days="90">3M</button>
+              <button class="range-btn px-2 py-1 rounded border border-[var(--border)]" data-days="180">9M</button>
+            </div>
+          </div>
+          <div id="chart-prices" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 min-w-0">
+          <h2 class="text-sm font-semibold">6-Month Forward Curve</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mb-3">Downward slope = backwardation (tight physical supply)</p>
+          <div id="chart-curve" class="w-full overflow-x-auto"></div>
+          <div id="curve-notes" class="mt-3 pt-3 border-t border-[var(--border)] text-xs space-y-1 text-[var(--muted-foreground)]"></div>
+        </div>
+      </div>
+
+      <!-- Regime Scorecard -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-semibold">Glut vs. Supply-Shock Scorecard</h2>
+          <span id="score-tally" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
+        </div>
+        <div id="scorecard-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SPR & Inventories -->
+    <section id="tab-buffers" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 min-w-0">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-semibold">U.S. Strategic Petroleum Reserve (SPR)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Million barrels — Weekly EIA (WCSSTUS1)</p>
+            </div>
+            <span id="spr-stat" class="text-xs font-mono font-semibold"></span>
+          </div>
+          <div id="chart-spr" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 min-w-0">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-semibold">U.S. Commercial Crude Stocks (ex-SPR)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Million barrels — Weekly EIA (WCESTUS1)</p>
+            </div>
+            <span id="comm-stat" class="text-xs font-mono font-semibold"></span>
+          </div>
+          <div id="chart-comm" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 min-w-0">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-semibold">Distillate &amp; Jet Fuel Buffers</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Million barrels — EIA WDISTUS1 &amp; WKJSTUS1</p>
+            </div>
+            <span id="dist-stat" class="text-xs font-mono font-semibold"></span>
+          </div>
+          <div id="chart-products" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 min-w-0">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-semibold">U.S. Crude Oil Exports</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Million bbl/day — EIA WCREXUS2</p>
+            </div>
+            <span id="exp-stat" class="text-xs font-mono font-semibold"></span>
+          </div>
+          <div id="chart-exports" class="w-full overflow-x-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CFTC Positioning -->
+    <section id="tab-positioning" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold">WTI Managed Money Net Position (CFTC Disaggregated COT)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Futures-only net long contracts (Longs minus Shorts). Low percentile = washed-out positioning.</p>
+          </div>
+          <div id="cftc-summary" class="text-xs font-mono"></div>
+        </div>
+        <div id="chart-cftc" class="w-full overflow-x-auto"></div>
+      </div>
+      <div id="cftc-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- TAB 4: Chokepoints & Headlines -->
+    <section id="tab-geopolitics" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+        <h2 class="text-sm font-semibold mb-1">Strait of Hormuz Monitor</h2>
+        <p id="hormuz-detail" class="text-sm text-[var(--muted-foreground)]"></p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-semibold">Latest 7-Day Escalation &amp; Supply Headlines</h2>
+          <div id="tag-filters" class="flex flex-wrap gap-1.5 text-xs"></div>
+        </div>
+        <div id="headline-list" class="divide-y divide-[var(--border)]"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Weekly Log -->
+    <section id="tab-history" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold">Weekly Snapshot Log</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Auto-saved each time you run <code class="font-mono">python3 fetch_and_build.py</code> (also exported to <code class="font-mono">data/weekly_history.csv</code>).</p>
+          </div>
+        </div>
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3">Week</th>
+              <th class="py-2 pr-3">Run Date</th>
+              <th class="py-2 pr-3">Score</th>
+              <th class="py-2 pr-3">Brent (M1)</th>
+              <th class="py-2 pr-3">WTI (M1)</th>
+              <th class="py-2 pr-3">M1–M2</th>
+              <th class="py-2 pr-3">SPR (M)</th>
+              <th class="py-2 pr-3">Comm (M)</th>
+              <th class="py-2 pr-3">CFTC Net</th>
+              <th class="py-2">Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody" class="divide-y divide-[var(--border)] font-mono"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="pt-3 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-wrap justify-between gap-2">
+      <span>Sources: EIA Weekly Petroleum Status Report, CFTC Disaggregated COT, Yahoo Finance Futures, Straits.live, Google News RSS.</span>
+      <span id="gen-ts"></span>
+    </footer>
+  </div>
+
+  <!-- Shared floating tooltip -->
+  <div id="tooltip" class="tooltip-box fixed z-50 px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs shadow-lg opacity-0"></div>
+
+  <script>
+    const DATA = {"generated_at_utc": "2026-12-01 09:12 UTC", "prices": {"brent_prompt": 95.82, "brent_prompt_label": "Jan '27", "brent_active": 91.42, "brent_active_label": "Feb '27", "brent_continuous": 89.15, "wti_prompt": 83.37, "wti_prompt_label": "Jan '27", "brent_wti_spread": 8.05, "brent_m1_m2": 4.4, "brent_m2_m3": 2.27, "wti_m1_m2": 0.94, "brent_1w_pct": -2.46, "brent_1m_pct": -24.22, "brent_1y_pct": 39.84, "wti_1w_pct": 1.6, "wti_1m_pct": -19.94, "wti_1y_pct": 38.75, "brent_curve": [{"symbol": "BZF27.NYM", "label": "Jan '27", "price": 95.82}, {"symbol": "BZG27.NYM", "label": "Feb '27", "price": 91.42}, {"symbol": "BZH27.NYM", "label": "Mar '27", "price": 89.15}, {"symbol": "BZJ27.NYM", "label": "Apr '27", "price": 87.15}, {"symbol": "BZK27.NYM", "label": "May '27", "price": 85.9}, {"symbol": "BZM27.NYM", "label": "Jun '27", "price": 84.39}], "wti_curve": [{"symbol": "CLF27.NYM", "label": "Jan '27", "price": 83.37}, {"symbol": "CLG27.NYM", "label": "Feb '27", "price": 82.43}, {"symbol": "CLH27.NYM", "label": "Mar '27", "price": 81.41}, {"symbol": "CLJ27.NYM", "label": "Apr '27", "price": 80.36}, {"symbol": "CLK27.NYM", "label": "May '27", "price": 79.28}, {"symbol": "CLM27.NYM", "label": "Jun '27", "price": 78.22}], "daily_history": [{"date": "2026-03-17", "brent": 103.42, "wti": 96.21, "spread": 7.21}, {"date": "2026-03-18", "brent": 107.38, "wti": 96.32, "spread": 11.06}, {"date": "2026-03-19", "brent": 108.65, "wti": 96.14, "spread": 12.51}, {"date": "2026-03-20", "brent": 112.19, "wti": 98.32, "spread": 13.87}, {"date": "2026-03-23", "brent": 99.94, "wti": 88.13, "spread": 11.81}, {"date": "2026-03-24", "brent": 104.49, "wti": 92.35, "spread": 12.14}, {"date": "2026-03-25", "brent": 102.22, "wti": 90.32, "spread": 11.9}, {"date": "2026-03-26", "brent": 108.01, "wti": 94.48, "spread": 13.53}, {"date": "2026-03-27", "brent": 112.57, "wti": 99.64, "spread": 12.93}, {"date": "2026-03-30", "brent": 112.78, "wti": 102.88, "spread": 9.9}, {"date": "2026-03-31", "brent": 118.35, "wti": 101.38, "spread": 16.97}, {"date": "2026-04-01", "brent": 101.16, "wti": 100.12, "spread": 1.04}, {"date": "2026-04-02", "brent": 109.03, "wti": 111.54, "spread": -2.51}, {"date": "2026-04-06", "brent": 109.77, "wti": 112.41, "spread": -2.64}, {"date": "2026-04-07", "brent": 109.27, "wti": 112.95, "spread": -3.68}, {"date": "2026-04-08", "brent": 94.75, "wti": 94.41, "spread": 0.34}, {"date": "2026-04-09", "brent": 95.92, "wti": 97.87, "spread": -1.95}, {"date": "2026-04-10", "brent": 95.2, "wti": 96.57, "spread": -1.37}, {"date": "2026-04-13", "brent": 99.36, "wti": 99.08, "spread": 0.28}, {"date": "2026-04-14", "brent": 94.79, "wti": 91.28, "spread": 3.51}, {"date": "2026-04-15", "brent": 94.93, "wti": 91.29, "spread": 3.64}, {"date": "2026-04-16", "brent": 99.39, "wti": 94.69, "spread": 4.7}, {"date": "2026-04-17", "brent": 90.38, "wti": 83.85, "spread": 6.53}, {"date": "2026-04-20", "brent": 95.48, "wti": 89.61, "spread": 5.87}, {"date": "2026-04-21", "brent": 98.48, "wti": 92.13, "spread": 6.35}, {"date": "2026-04-22", "brent": 101.91, "wti": 92.96, "spread": 8.95}, {"date": "2026-04-23", "brent": 105.07, "wti": 95.85, "spread": 9.22}, {"date": "2026-04-24", "brent": 105.33, "wti": 94.4, "spread": 10.93}, {"date": "2026-04-27", "brent": 108.23, "wti": 96.37, "spread": 11.86}, {"date": "2026-04-28", "brent": 111.26, "wti": 99.93, "spread": 11.33}, {"date": "2026-04-29", "brent": 118.03, "wti": 106.88, "spread": 11.15}, {"date": "2026-04-30", "brent": 114.01, "wti": 105.07, "spread": 8.94}, {"date": "2026-05-01", "brent": 108.17, "wti": 101.94, "spread": 6.23}, {"date": "2026-05-04", "brent": 114.44, "wti": 106.42, "spread": 8.02}, {"date": "2026-05-05", "brent": 109.87, "wti": 102.27, "spread": 7.6}, {"date": "2026-05-06", "brent": 101.27, "wti": 95.08, "spread": 6.19}, {"date": "2026-05-07", "brent": 100.06, "wti": 94.81, "spread": 5.25}, {"date": "2026-05-08", "brent": 101.29, "wti": 95.42, "spread": 5.87}, {"date": "2026-05-11", "brent": 104.21, "wti": 98.07, "spread": 6.14}, {"date": "2026-05-12", "brent": 107.77, "wti": 102.18, "spread": 5.59}, {"date": "2026-05-13", "brent": 105.63, "wti": 101.02, "spread": 4.61}, {"date": "2026-05-14", "brent": 105.72, "wti": 101.17, "spread": 4.55}, {"date": "2026-05-15", "brent": 109.26, "wti": 105.42, "spread": 3.84}, {"date": "2026-05-18", "brent": 112.1, "wti": 108.66, "spread": 3.44}, {"date": "2026-05-19", "brent": 111.28, "wti": 107.77, "spread": 3.51}, {"date": "2026-05-20", "brent": 105.02, "wti": 98.26, "spread": 6.76}, {"date": "2026-05-21", "brent": 102.58, "wti": 96.35, "spread": 6.23}, {"date": "2026-05-22", "brent": 103.54, "wti": 96.6, "spread": 6.94}, {"date": "2026-05-26", "brent": 99.58, "wti": 93.89, "spread": 5.69}, {"date": "2026-05-27", "brent": 94.29, "wti": 88.68, "spread": 5.61}, {"date": "2026-05-28", "brent": 93.71, "wti": 88.9, "spread": 4.81}, {"date": "2026-05-29", "brent": 92.05, "wti": 87.36, "spread": 4.69}, {"date": "2026-06-01", "brent": 94.98, "wti": 92.16, "spread": 2.82}, {"date": "2026-06-02", "brent": 96.0, "wti": 93.76, "spread": 2.24}, {"date": "2026-06-03", "brent": 97.81, "wti": 96.02, "spread": 1.79}, {"date": "2026-06-04", "brent": 95.03, "wti": 93.04, "spread": 1.99}, {"date": "2026-06-05", "brent": 93.09, "wti": 90.54, "spread": 2.55}, {"date": "2026-06-08", "brent": 94.25, "wti": 91.3, "spread": 2.95}, {"date": "2026-06-09", "brent": 91.45, "wti": 88.2, "spread": 3.25}, {"date": "2026-06-10", "brent": 93.1, "wti": 90.03, "spread": 3.07}, {"date": "2026-06-11", "brent": 90.38, "wti": 87.71, "spread": 2.67}, {"date": "2026-06-12", "brent": 87.33, "wti": 84.88, "spread": 2.45}, {"date": "2026-06-15", "brent": 83.17, "wti": 80.75, "spread": 2.42}, {"date": "2026-06-16", "brent": 78.96, "wti": 76.05, "spread": 2.91}, {"date": "2026-06-17", "brent": 79.55, "wti": 76.79, "spread": 2.76}, {"date": "2026-06-18", "brent": 79.85, "wti": 76.6, "spread": 3.25}, {"date": "2026-06-22", "brent": 77.9, "wti": 74.82, "spread": 3.08}, {"date": "2026-06-23", "brent": 77.08, "wti": 73.21, "spread": 3.87}, {"date": "2026-06-24", "brent": 73.74, "wti": 70.34, "spread": 3.4}, {"date": "2026-06-25", "brent": 75.26, "wti": 71.92, "spread": 3.34}, {"date": "2026-06-26", "brent": 71.99, "wti": 69.23, "spread": 2.76}, {"date": "2026-06-29", "brent": 73.15, "wti": 70.75, "spread": 2.4}, {"date": "2026-06-30", "brent": 72.92, "wti": 69.5, "spread": 3.42}, {"date": "2026-07-01", "brent": 71.57, "wti": 68.58, "spread": 2.99}, {"date": "2026-07-02", "brent": 71.8, "wti": 68.69, "spread": 3.11}, {"date": "2026-07-06", "brent": 71.99, "wti": 68.55, "spread": 3.44}, {"date": "2026-07-07", "brent": 74.16, "wti": 70.44, "spread": 3.72}, {"date": "2026-07-08", "brent": 78.02, "wti": 73.52, "spread": 4.5}, {"date": "2026-07-09", "brent": 76.3, "wti": 72.08, "spread": 4.22}, {"date": "2026-07-10", "brent": 76.01, "wti": 71.41, "spread": 4.6}, {"date": "2026-07-13", "brent": 83.3, "wti": 78.14, "spread": 5.16}, {"date": "2026-07-14", "brent": 84.73, "wti": 79.34, "spread": 5.39}, {"date": "2026-07-15", "brent": 84.95, "wti": 79.6, "spread": 5.35}, {"date": "2026-07-16", "brent": 84.23, "wti": 78.95, "spread": 5.28}, {"date": "2026-07-17", "brent": 88.1, "wti": 82.49, "spread": 5.61}, {"date": "2026-07-20", "brent": 89.22, "wti": 83.23, "spread": 5.99}, {"date": "2026-07-21", "brent": 91.01, "wti": 84.91, "spread": 6.1}, {"date": "2026-07-22", "brent": 94.07, "wti": 86.83, "spread": 7.24}, {"date": "2026-07-23", "brent": 100.69, "wti": 92.19, "spread": 8.5}, {"date": "2026-07-24", "brent": 96.78, "wti": 89.31, "spread": 7.47}, {"date": "2026-07-27", "brent": 88.36, "wti": 82.61, "spread": 5.75}, {"date": "2026-07-28", "brent": 84.09, "wti": 79.26, "spread": 4.83}, {"date": "2026-07-29", "brent": 90.74, "wti": 84.46, "spread": 6.28}, {"date": "2026-07-30", "brent": 89.03, "wti": 83.59, "spread": 5.44}, {"date": "2026-07-31", "brent": 90.12, "wti": 84.67, "spread": 5.45}, {"date": "2026-08-03", "brent": 83.77, "wti": 80.34, "spread": 3.43}, {"date": "2026-08-04", "brent": 79.36, "wti": 75.77, "spread": 3.59}, {"date": "2026-08-05", "brent": 79.45, "wti": 75.22, "spread": 4.23}, {"date": "2026-08-06", "brent": 82.49, "wti": 77.29, "spread": 5.2}, {"date": "2026-08-07", "brent": 83.55, "wti": 78.18, "spread": 5.37}, {"date": "2026-08-10", "brent": 87.72, "wti": 82.13, "spread": 5.59}, {"date": "2026-08-11", "brent": 88.91, "wti": 83.2, "spread": 5.71}, {"date": "2026-08-12", "brent": 88.98, "wti": 83.27, "spread": 5.71}, {"date": "2026-08-13", "brent": 87.07, "wti": 81.25, "spread": 5.82}, {"date": "2026-08-14", "brent": 88.52, "wti": 82.4, "spread": 6.12}, {"date": "2026-08-17", "brent": 90.87, "wti": 84.5, "spread": 6.37}, {"date": "2026-08-18", "brent": 91.02, "wti": 84.94, "spread": 6.08}, {"date": "2026-08-19", "brent": 91.62, "wti": 85.83, "spread": 5.79}, {"date": "2026-08-20", "brent": 93.78, "wti": 87.83, "spread": 5.95}, {"date": "2026-08-21", "brent": 94.39, "wti": 87.06, "spread": 7.33}, {"date": "2026-08-24", "brent": 92.17, "wti": 85.01, "spread": 7.16}, {"date": "2026-08-25", "brent": 88.58, "wti": 82.36, "spread": 6.22}, {"date": "2026-08-26", "brent": 87.84, "wti": 82.23, "spread": 5.61}, {"date": "2026-08-27", "brent": 89.7, "wti": 83.53, "spread": 6.17}, {"date": "2026-08-28", "brent": 89.31, "wti": 83.4, "spread": 5.91}, {"date": "2026-08-31", "brent": 90.49, "wti": 85.76, "spread": 4.73}, {"date": "2026-09-01", "brent": 94.65, "wti": 90.22, "spread": 4.43}, {"date": "2026-09-02", "brent": 95.63, "wti": 91.01, "spread": 4.62}, {"date": "2026-09-03", "brent": 95.52, "wti": 91.3, "spread": 4.22}, {"date": "2026-09-04", "brent": 96.28, "wti": 91.48, "spread": 4.8}, {"date": "2026-09-08", "brent": 97.92, "wti": 93.03, "spread": 4.89}, {"date": "2026-09-09", "brent": 101.21, "wti": 96.05, "spread": 5.16}, {"date": "2026-09-10", "brent": 107.63, "wti": 102.48, "spread": 5.15}, {"date": "2026-09-11", "brent": 104.61, "wti": 100.05, "spread": 4.56}, {"date": "2026-09-14", "brent": 105.68, "wti": 101.39, "spread": 4.29}, {"date": "2026-09-15", "brent": 108.75, "wti": 105.83, "spread": 2.92}, {"date": "2026-09-16", "brent": 105.83, "wti": 102.43, "spread": 3.4}, {"date": "2026-09-17", "brent": 104.82, "wti": 101.91, "spread": 2.91}, {"date": "2026-09-18", "brent": 103.87, "wti": 100.3, "spread": 3.57}, {"date": "2026-09-21", "brent": 100.34, "wti": 95.78, "spread": 4.56}, {"date": "2026-09-22", "brent": 99.25, "wti": 94.59, "spread": 4.66}, {"date": "2026-09-23", "brent": 103.08, "wti": 92.16, "spread": 10.92}, {"date": "2026-09-24", "brent": 106.6, "wti": 94.61, "spread": 11.99}, {"date": "2026-09-25", "brent": 104.32, "wti": 92.41, "spread": 11.91}, {"date": "2026-09-28", "brent": 105.28, "wti": 92.6, "spread": 12.68}, {"date": "2026-09-29", "brent": 102.59, "wti": 89.38, "spread": 13.21}, {"date": "2026-09-30", "brent": 103.53, "wti": 90.42, "spread": 13.11}, {"date": "2026-10-01", "brent": 102.31, "wti": 92.87, "spread": 9.44}, {"date": "2026-10-02", "brent": 102.25, "wti": 91.11, "spread": 11.14}, {"date": "2026-10-05", "brent": 100.32, "wti": 89.43, "spread": 10.89}, {"date": "2026-10-06", "brent": 100.58, "wti": 89.44, "spread": 11.14}, {"date": "2026-10-07", "brent": 100.2, "wti": 88.28, "spread": 11.92}, {"date": "2026-10-08", "brent": 104.28, "wti": 91.49, "spread": 12.79}, {"date": "2026-10-09", "brent": 104.72, "wti": 91.85, "spread": 12.87}, {"date": "2026-10-12", "brent": 106.65, "wti": 93.74, "spread": 12.91}, {"date": "2026-10-13", "brent": 105.69, "wti": 94.14, "spread": 11.55}, {"date": "2026-10-14", "brent": 106.06, "wti": 95.09, "spread": 10.97}, {"date": "2026-10-15", "brent": 105.92, "wti": 97.97, "spread": 7.95}, {"date": "2026-10-16", "brent": 109.86, "wti": 101.41, "spread": 8.45}, {"date": "2026-10-19", "brent": 109.55, "wti": 103.66, "spread": 5.89}, {"date": "2026-10-20", "brent": 108.79, "wti": 101.79, "spread": 7.0}, {"date": "2026-10-21", "brent": 108.82, "wti": 97.15, "spread": 11.67}, {"date": "2026-10-22", "brent": 113.17, "wti": 99.47, "spread": 13.7}, {"date": "2026-10-23", "brent": 116.72, "wti": 103.27, "spread": 13.45}, {"date": "2026-10-26", "brent": 115.81, "wti": 101.76, "spread": 14.05}, {"date": "2026-10-27", "brent": 113.88, "wti": 99.9, "spread": 13.98}, {"date": "2026-10-28", "brent": 115.32, "wti": 102.78, "spread": 12.54}, {"date": "2026-10-29", "brent": 114.88, "wti": 102.0, "spread": 12.88}, {"date": "2026-10-30", "brent": 117.64, "wti": 104.12, "spread": 13.52}, {"date": "2026-11-02", "brent": 104.77, "wti": 96.46, "spread": 8.31}, {"date": "2026-11-03", "brent": 103.6, "wti": 96.09, "spread": 7.51}, {"date": "2026-11-04", "brent": 94.62, "wti": 88.12, "spread": 6.5}, {"date": "2026-11-05", "brent": 98.29, "wti": 90.52, "spread": 7.77}, {"date": "2026-11-06", "brent": 98.32, "wti": 90.83, "spread": 7.49}, {"date": "2026-11-09", "brent": 92.57, "wti": 86.85, "spread": 5.72}, {"date": "2026-11-10", "brent": 91.49, "wti": 86.04, "spread": 5.45}, {"date": "2026-11-11", "brent": 92.76, "wti": 86.53, "spread": 6.23}, {"date": "2026-11-12", "brent": 95.82, "wti": 88.74, "spread": 7.08}, {"date": "2026-11-13", "brent": 95.84, "wti": 88.56, "spread": 7.28}, {"date": "2026-11-16", "brent": 92.44, "wti": 85.72, "spread": 6.72}, {"date": "2026-11-17", "brent": 93.14, "wti": 86.01, "spread": 7.13}, {"date": "2026-11-18", "brent": 91.95, "wti": 83.26, "spread": 8.69}, {"date": "2026-11-19", "brent": 91.98, "wti": 83.21, "spread": 8.77}, {"date": "2026-11-20", "brent": 92.57, "wti": 83.98, "spread": 8.59}, {"date": "2026-11-23", "brent": 89.37, "wti": 80.17, "spread": 9.2}, {"date": "2026-11-24", "brent": 91.4, "wti": 82.05, "spread": 9.35}, {"date": "2026-11-25", "brent": 94.61, "wti": 83.68, "spread": 10.93}, {"date": "2026-11-27", "brent": 95.44, "wti": 83.08, "spread": 12.36}, {"date": "2026-11-30", "brent": 95.66, "wti": 82.4, "spread": 13.26}, {"date": "2026-12-01", "brent": 89.15, "wti": 83.36, "spread": 5.79}]}, "eia": {"spr": {"code": "WCSSTUS1", "release_date": "11/25/2026", "next_release": "12/2/2026", "latest": {"date": "2026-11-20", "value": 273.47}, "wow_change": -2.89, "yoy_change": -137.95, "yoy_pct": -33.5, "history": [{"date": "2024-11-29", "value": 391.81}, {"date": "2024-12-06", "value": 392.53}, {"date": "2024-12-13", "value": 393.05}, {"date": "2024-12-20", "value": 393.31}, {"date": "2024-12-27", "value": 393.57}, {"date": "2025-01-03", "value": 393.82}, {"date": "2025-01-10", "value": 394.32}, {"date": "2025-01-17", "value": 394.57}, {"date": "2025-01-24", "value": 394.81}, {"date": "2025-01-31", "value": 395.06}, {"date": "2025-02-07", "value": 395.31}, {"date": "2025-02-14", "value": 395.31}, {"date": "2025-02-21", "value": 395.31}, {"date": "2025-02-28", "value": 395.31}, {"date": "2025-03-07", "value": 395.59}, {"date": "2025-03-14", "value": 395.86}, {"date": "2025-03-21", "value": 396.15}, {"date": "2025-03-28", "value": 396.43}, {"date": "2025-04-04", "value": 396.71}, {"date": "2025-04-11", "value": 397.01}, {"date": "2025-04-18", "value": 397.48}, {"date": "2025-04-25", "value": 398.54}, {"date": "2025-05-02", "value": 399.12}, {"date": "2025-05-09", "value": 399.65}, {"date": "2025-05-16", "value": 400.49}, {"date": "2025-05-23", "value": 401.31}, {"date": "2025-05-30", "value": 401.82}, {"date": "2025-06-06", "value": 402.06}, {"date": "2025-06-13", "value": 402.29}, {"date": "2025-06-20", "value": 402.53}, {"date": "2025-06-27", "value": 402.76}, {"date": "2025-07-04", "value": 403.0}, {"date": "2025-07-11", "value": 402.7}, {"date": "2025-07-18", "value": 402.5}, {"date": "2025-07-25", "value": 402.74}, {"date": "2025-08-01", "value": 402.98}, {"date": "2025-08-08", "value": 403.2}, {"date": "2025-08-15", "value": 403.43}, {"date": "2025-08-22", "value": 404.2}, {"date": "2025-08-29", "value": 404.71}, {"date": "2025-09-05", "value": 405.22}, {"date": "2025-09-12", "value": 405.73}, {"date": "2025-09-19", "value": 405.96}, {"date": "2025-09-26", "value": 406.7}, {"date": "2025-10-03", "value": 406.99}, {"date": "2025-10-10", "value": 407.75}, {"date": "2025-10-17", "value": 408.56}, {"date": "2025-10-24", "value": 409.1}, {"date": "2025-10-31", "value": 409.6}, {"date": "2025-11-07", "value": 410.39}, {"date": "2025-11-14", "value": 410.93}, {"date": "2025-11-21", "value": 411.42}, {"date": "2025-11-28", "value": 411.67}, {"date": "2025-12-05", "value": 411.92}, {"date": "2025-12-12", "value": 412.17}, {"date": "2025-12-19", "value": 412.97}, {"date": "2025-12-26", "value": 413.22}, {"date": "2026-01-02", "value": 413.46}, {"date": "2026-01-09", "value": 413.68}, {"date": "2026-01-16", "value": 414.48}, {"date": "2026-01-23", "value": 415.0}, {"date": "2026-01-30", "value": 415.21}, {"date": "2026-02-06", "value": 415.21}, {"date": "2026-02-13", "value": 415.44}, {"date": "2026-02-20", "value": 415.44}, {"date": "2026-02-27", "value": 415.44}, {"date": "2026-03-06", "value": 415.44}, {"date": "2026-03-13", "value": 415.44}, {"date": "2026-03-20", "value": 415.44}, {"date": "2026-03-27", "value": 415.06}, {"date": "2026-04-03", "value": 413.32}, {"date": "2026-04-10", "value": 409.18}, {"date": "2026-04-17", "value": 405.05}, {"date": "2026-04-24", "value": 397.92}, {"date": "2026-05-01", "value": 392.7}, {"date": "2026-05-08", "value": 384.1}, {"date": "2026-05-15", "value": 374.18}, {"date": "2026-05-22", "value": 365.11}, {"date": "2026-05-29", "value": 357.12}, {"date": "2026-06-05", "value": 349.19}, {"date": "2026-06-12", "value": 340.25}, {"date": "2026-06-19", "value": 331.19}, {"date": "2026-06-26", "value": 325.66}, {"date": "2026-07-03", "value": 319.49}, {"date": "2026-07-10", "value": 316.5}, {"date": "2026-07-17", "value": 311.45}, {"date": "2026-07-24", "value": 307.65}, {"date": "2026-07-31", "value": 304.81}, {"date": "2026-08-07", "value": 298.69}, {"date": "2026-08-14", "value": 293.43}, {"date": "2026-08-21", "value": 289.73}, {"date": "2026-08-28", "value": 286.6}, {"date": "2026-09-04", "value": 285.36}, {"date": "2026-09-11", "value": 284.96}, {"date": "2026-09-18", "value": 284.55}, {"date": "2026-09-25", "value": 283.77}, {"date": "2026-10-02", "value": 282.98}, {"date": "2026-10-09", "value": 282.98}, {"date": "2026-10-16", "value": 282.68}, {"date": "2026-10-23", "value": 282.58}, {"date": "2026-10-30", "value": 282.18}, {"date": "2026-11-06", "value": 279.54}, {"date": "2026-11-13", "value": 276.36}, {"date": "2026-11-20", "value": 273.47}]}, "commercial_crude": {"code": "WCESTUS1", "release_date": "11/25/2026", "next_release": "12/2/2026", "latest": {"date": "2026-11-20", "value": 418.91}, "wow_change": 1.11, "yoy_change": -8.02, "yoy_pct": -1.9, "history": [{"date": "2024-11-29", "value": 423.38}, {"date": "2024-12-06", "value": 421.95}, {"date": "2024-12-13", "value": 421.02}, {"date": "2024-12-20", "value": 416.78}, {"date": "2024-12-27", "value": 415.6}, {"date": "2025-01-03", "value": 414.64}, {"date": "2025-01-10", "value": 412.68}, {"date": "2025-01-17", "value": 411.66}, {"date": "2025-01-24", "value": 415.13}, {"date": "2025-01-31", "value": 423.79}, {"date": "2025-02-07", "value": 427.86}, {"date": "2025-02-14", "value": 432.49}, {"date": "2025-02-21", "value": 430.16}, {"date": "2025-02-28", "value": 433.78}, {"date": "2025-03-07", "value": 435.22}, {"date": "2025-03-14", "value": 436.97}, {"date": "2025-03-21", "value": 433.63}, {"date": "2025-03-28", "value": 439.79}, {"date": "2025-04-04", "value": 442.35}, {"date": "2025-04-11", "value": 442.86}, {"date": "2025-04-18", "value": 443.1}, {"date": "2025-04-25", "value": 440.41}, {"date": "2025-05-02", "value": 438.38}, {"date": "2025-05-09", "value": 441.83}, {"date": "2025-05-16", "value": 443.16}, {"date": "2025-05-23", "value": 440.36}, {"date": "2025-05-30", "value": 436.06}, {"date": "2025-06-06", "value": 432.42}, {"date": "2025-06-13", "value": 420.94}, {"date": "2025-06-20", "value": 415.11}, {"date": "2025-06-27", "value": 418.95}, {"date": "2025-07-04", "value": 426.02}, {"date": "2025-07-11", "value": 422.16}, {"date": "2025-07-18", "value": 418.99}, {"date": "2025-07-25", "value": 426.69}, {"date": "2025-08-01", "value": 423.66}, {"date": "2025-08-08", "value": 426.7}, {"date": "2025-08-15", "value": 420.68}, {"date": "2025-08-22", "value": 418.29}, {"date": "2025-08-29", "value": 420.71}, {"date": "2025-09-05", "value": 424.65}, {"date": "2025-09-12", "value": 415.36}, {"date": "2025-09-19", "value": 414.75}, {"date": "2025-09-26", "value": 416.55}, {"date": "2025-10-03", "value": 420.26}, {"date": "2025-10-10", "value": 423.79}, {"date": "2025-10-17", "value": 422.82}, {"date": "2025-10-24", "value": 415.97}, {"date": "2025-10-31", "value": 421.17}, {"date": "2025-11-07", "value": 427.58}, {"date": "2025-11-14", "value": 424.16}, {"date": "2025-11-21", "value": 426.93}, {"date": "2025-11-28", "value": 427.5}, {"date": "2025-12-05", "value": 425.69}, {"date": "2025-12-12", "value": 424.42}, {"date": "2025-12-19", "value": 424.82}, {"date": "2025-12-26", "value": 422.89}, {"date": "2026-01-02", "value": 419.06}, {"date": "2026-01-09", "value": 422.45}, {"date": "2026-01-16", "value": 426.05}, {"date": "2026-01-23", "value": 423.75}, {"date": "2026-01-30", "value": 420.3}, {"date": "2026-02-06", "value": 428.83}, {"date": "2026-02-13", "value": 419.81}, {"date": "2026-02-20", "value": 435.8}, {"date": "2026-02-27", "value": 439.28}, {"date": "2026-03-06", "value": 443.1}, {"date": "2026-03-13", "value": 449.26}, {"date": "2026-03-20", "value": 456.19}, {"date": "2026-03-27", "value": 461.64}, {"date": "2026-04-03", "value": 464.72}, {"date": "2026-04-10", "value": 463.8}, {"date": "2026-04-17", "value": 465.73}, {"date": "2026-04-24", "value": 459.5}, {"date": "2026-05-01", "value": 457.18}, {"date": "2026-05-08", "value": 452.88}, {"date": "2026-05-15", "value": 445.01}, {"date": "2026-05-22", "value": 441.69}, {"date": "2026-05-29", "value": 433.71}, {"date": "2026-06-05", "value": 426.49}, {"date": "2026-06-12", "value": 418.22}, {"date": "2026-06-19", "value": 412.13}, {"date": "2026-06-26", "value": 408.36}, {"date": "2026-07-03", "value": 411.36}, {"date": "2026-07-10", "value": 409.67}, {"date": "2026-07-17", "value": 411.68}, {"date": "2026-07-24", "value": 404.51}, {"date": "2026-07-31", "value": 406.99}, {"date": "2026-08-07", "value": 424.41}, {"date": "2026-08-14", "value": 428.81}, {"date": "2026-08-21", "value": 428.91}, {"date": "2026-08-28", "value": 424.46}, {"date": "2026-09-04", "value": 424.07}, {"date": "2026-09-11", "value": 423.43}, {"date": "2026-09-18", "value": 426.4}, {"date": "2026-09-25", "value": 427.32}, {"date": "2026-10-02", "value": 424.13}, {"date": "2026-10-09", "value": 415.58}, {"date": "2026-10-16", "value": 412.52}, {"date": "2026-10-23", "value": 410.62}, {"date": "2026-10-30", "value": 409.76}, {"date": "2026-11-06", "value": 414.42}, {"date": "2026-11-13", "value": 417.8}, {"date": "2026-11-20", "value": 418.91}]}, "distillates": {"code": "WDISTUS1", "release_date": "11/25/2026", "next_release": "12/2/2026", "latest": {"date": "2026-11-20", "value": 105.62}, "wow_change": 0.72, "yoy_change": -6.61, "yoy_pct": -5.9, "history": [{"date": "2024-11-29", "value": 118.1}, {"date": "2024-12-06", "value": 121.34}, {"date": "2024-12-13", "value": 118.16}, {"date": "2024-12-20", "value": 116.46}, {"date": "2024-12-27", "value": 122.87}, {"date": "2025-01-03", "value": 128.94}, {"date": "2025-01-10", "value": 132.02}, {"date": "2025-01-17", "value": 128.94}, {"date": "2025-01-24", "value": 123.95}, {"date": "2025-01-31", "value": 118.48}, {"date": "2025-02-07", "value": 118.62}, {"date": "2025-02-14", "value": 116.56}, {"date": "2025-02-21", "value": 120.47}, {"date": "2025-02-28", "value": 119.15}, {"date": "2025-03-07", "value": 117.59}, {"date": "2025-03-14", "value": 114.78}, {"date": "2025-03-21", "value": 114.36}, {"date": "2025-03-28", "value": 114.63}, {"date": "2025-04-04", "value": 111.08}, {"date": "2025-04-11", "value": 109.23}, {"date": "2025-04-18", "value": 106.88}, {"date": "2025-04-25", "value": 107.81}, {"date": "2025-05-02", "value": 106.71}, {"date": "2025-05-09", "value": 103.55}, {"date": "2025-05-16", "value": 104.13}, {"date": "2025-05-23", "value": 103.41}, {"date": "2025-05-30", "value": 107.64}, {"date": "2025-06-06", "value": 108.88}, {"date": "2025-06-13", "value": 109.4}, {"date": "2025-06-20", "value": 105.33}, {"date": "2025-06-27", "value": 103.62}, {"date": "2025-07-04", "value": 102.8}, {"date": "2025-07-11", "value": 106.97}, {"date": "2025-07-18", "value": 109.9}, {"date": "2025-07-25", "value": 113.54}, {"date": "2025-08-01", "value": 112.97}, {"date": "2025-08-08", "value": 113.69}, {"date": "2025-08-15", "value": 116.03}, {"date": "2025-08-22", "value": 114.24}, {"date": "2025-08-29", "value": 115.92}, {"date": "2025-09-05", "value": 120.64}, {"date": "2025-09-12", "value": 124.68}, {"date": "2025-09-19", "value": 123.0}, {"date": "2025-09-26", "value": 123.58}, {"date": "2025-10-03", "value": 121.56}, {"date": "2025-10-10", "value": 117.03}, {"date": "2025-10-17", "value": 115.55}, {"date": "2025-10-24", "value": 112.19}, {"date": "2025-10-31", "value": 111.55}, {"date": "2025-11-07", "value": 110.91}, {"date": "2025-11-14", "value": 111.08}, {"date": "2025-11-21", "value": 112.23}, {"date": "2025-11-28", "value": 114.29}, {"date": "2025-12-05", "value": 116.79}, {"date": "2025-12-12", "value": 118.5}, {"date": "2025-12-19", "value": 118.7}, {"date": "2025-12-26", "value": 123.68}, {"date": "2026-01-02", "value": 129.27}, {"date": "2026-01-09", "value": 129.24}, {"date": "2026-01-16", "value": 132.59}, {"date": "2026-01-23", "value": 132.92}, {"date": "2026-01-30", "value": 127.37}, {"date": "2026-02-06", "value": 124.67}, {"date": "2026-02-13", "value": 120.1}, {"date": "2026-02-20", "value": 120.35}, {"date": "2026-02-27", "value": 120.78}, {"date": "2026-03-06", "value": 119.43}, {"date": "2026-03-13", "value": 116.9}, {"date": "2026-03-20", "value": 119.94}, {"date": "2026-03-27", "value": 117.83}, {"date": "2026-04-03", "value": 114.68}, {"date": "2026-04-10", "value": 111.56}, {"date": "2026-04-17", "value": 108.13}, {"date": "2026-04-24", "value": 103.64}, {"date": "2026-05-01", "value": 102.34}, {"date": "2026-05-08", "value": 102.53}, {"date": "2026-05-15", "value": 102.91}, {"date": "2026-05-22", "value": 100.8}, {"date": "2026-05-29", "value": 102.3}, {"date": "2026-06-05", "value": 102.1}, {"date": "2026-06-12", "value": 103.05}, {"date": "2026-06-19", "value": 106.12}, {"date": "2026-06-26", "value": 108.6}, {"date": "2026-07-03", "value": 103.62}, {"date": "2026-07-10", "value": 108.17}, {"date": "2026-07-17", "value": 109.57}, {"date": "2026-07-24", "value": 110.63}, {"date": "2026-07-31", "value": 107.16}, {"date": "2026-08-07", "value": 107.15}, {"date": "2026-08-14", "value": 105.62}, {"date": "2026-08-21", "value": 103.39}, {"date": "2026-08-28", "value": 104.19}, {"date": "2026-09-04", "value": 106.27}, {"date": "2026-09-11", "value": 107.86}, {"date": "2026-09-18", "value": 107.43}, {"date": "2026-09-25", "value": 105.18}, {"date": "2026-10-02", "value": 105.14}, {"date": "2026-10-09", "value": 102.61}, {"date": "2026-10-16", "value": 104.29}, {"date": "2026-10-23", "value": 102.82}, {"date": "2026-10-30", "value": 99.26}, {"date": "2026-11-06", "value": 103.33}, {"date": "2026-11-13", "value": 104.9}, {"date": "2026-11-20", "value": 105.62}]}, "jet_fuel": {"code": "WKJSTUS1", "release_date": "11/25/2026", "next_release": "12/2/2026", "latest": {"date": "2026-11-20", "value": 43.2}, "wow_change": -0.94, "yoy_change": -0.13, "yoy_pct": -0.3, "history": [{"date": "2024-11-29", "value": 41.66}, {"date": "2024-12-06", "value": 41.91}, {"date": "2024-12-13", "value": 41.33}, {"date": "2024-12-20", "value": 40.71}, {"date": "2024-12-27", "value": 41.18}, {"date": "2025-01-03", "value": 41.63}, {"date": "2025-01-10", "value": 43.7}, {"date": "2025-01-17", "value": 43.79}, {"date": "2025-01-24", "value": 43.52}, {"date": "2025-01-31", "value": 42.35}, {"date": "2025-02-07", "value": 43.26}, {"date": "2025-02-14", "value": 43.94}, {"date": "2025-02-21", "value": 44.61}, {"date": "2025-02-28", "value": 45.23}, {"date": "2025-03-07", "value": 44.15}, {"date": "2025-03-14", "value": 43.17}, {"date": "2025-03-21", "value": 44.31}, {"date": "2025-03-28", "value": 42.86}, {"date": "2025-04-04", "value": 40.92}, {"date": "2025-04-11", "value": 39.82}, {"date": "2025-04-18", "value": 39.64}, {"date": "2025-04-25", "value": 41.15}, {"date": "2025-05-02", "value": 40.03}, {"date": "2025-05-09", "value": 41.65}, {"date": "2025-05-16", "value": 42.11}, {"date": "2025-05-23", "value": 42.72}, {"date": "2025-05-30", "value": 43.65}, {"date": "2025-06-06", "value": 43.4}, {"date": "2025-06-13", "value": 44.43}, {"date": "2025-06-20", "value": 44.52}, {"date": "2025-06-27", "value": 45.15}, {"date": "2025-07-04", "value": 44.24}, {"date": "2025-07-11", "value": 44.81}, {"date": "2025-07-18", "value": 45.5}, {"date": "2025-07-25", "value": 43.39}, {"date": "2025-08-01", "value": 44.36}, {"date": "2025-08-08", "value": 43.74}, {"date": "2025-08-15", "value": 43.3}, {"date": "2025-08-22", "value": 43.59}, {"date": "2025-08-29", "value": 42.79}, {"date": "2025-09-05", "value": 43.27}, {"date": "2025-09-12", "value": 43.9}, {"date": "2025-09-19", "value": 44.95}, {"date": "2025-09-26", "value": 44.34}, {"date": "2025-10-03", "value": 44.27}, {"date": "2025-10-10", "value": 44.41}, {"date": "2025-10-17", "value": 42.93}, {"date": "2025-10-24", "value": 41.42}, {"date": "2025-10-31", "value": 41.7}, {"date": "2025-11-07", "value": 42.82}, {"date": "2025-11-14", "value": 42.96}, {"date": "2025-11-21", "value": 43.33}, {"date": "2025-11-28", "value": 43.95}, {"date": "2025-12-05", "value": 42.57}, {"date": "2025-12-12", "value": 43.58}, {"date": "2025-12-19", "value": 44.89}, {"date": "2025-12-26", "value": 43.98}, {"date": "2026-01-02", "value": 44.03}, {"date": "2026-01-09", "value": 43.14}, {"date": "2026-01-16", "value": 42.35}, {"date": "2026-01-23", "value": 43.04}, {"date": "2026-01-30", "value": 42.38}, {"date": "2026-02-06", "value": 42.73}, {"date": "2026-02-13", "value": 43.78}, {"date": "2026-02-20", "value": 42.34}, {"date": "2026-02-27", "value": 42.09}, {"date": "2026-03-06", "value": 41.24}, {"date": "2026-03-13", "value": 43.62}, {"date": "2026-03-20", "value": 44.29}, {"date": "2026-03-27", "value": 43.99}, {"date": "2026-04-03", "value": 43.34}, {"date": "2026-04-10", "value": 42.51}, {"date": "2026-04-17", "value": 43.7}, {"date": "2026-04-24", "value": 44.17}, {"date": "2026-05-01", "value": 43.57}, {"date": "2026-05-08", "value": 44.03}, {"date": "2026-05-15", "value": 44.18}, {"date": "2026-05-22", "value": 44.91}, {"date": "2026-05-29", "value": 45.35}, {"date": "2026-06-05", "value": 46.15}, {"date": "2026-06-12", "value": 45.04}, {"date": "2026-06-19", "value": 46.3}, {"date": "2026-06-26", "value": 48.01}, {"date": "2026-07-03", "value": 47.58}, {"date": "2026-07-10", "value": 48.42}, {"date": "2026-07-17", "value": 47.39}, {"date": "2026-07-24", "value": 46.81}, {"date": "2026-07-31", "value": 46.88}, {"date": "2026-08-07", "value": 45.19}, {"date": "2026-08-14", "value": 46.24}, {"date": "2026-08-21", "value": 45.69}, {"date": "2026-08-28", "value": 45.87}, {"date": "2026-09-04", "value": 46.03}, {"date": "2026-09-11", "value": 45.34}, {"date": "2026-09-18", "value": 45.47}, {"date": "2026-09-25", "value": 43.61}, {"date": "2026-10-02", "value": 42.5}, {"date": "2026-10-09", "value": 42.8}, {"date": "2026-10-16", "value": 42.61}, {"date": "2026-10-23", "value": 42.22}, {"date": "2026-10-30", "value": 41.78}, {"date": "2026-11-06", "value": 41.98}, {"date": "2026-11-13", "value": 44.14}, {"date": "2026-11-20", "value": 43.2}]}, "crude_exports": {"code": "WCREXUS2", "release_date": "11/25/2026", "next_release": "12/2/2026", "latest": {"date": "2026-11-20", "value": 3.27}, "wow_change": -1.22, "yoy_change": -0.33, "yoy_pct": -9.2, "history": [{"date": "2024-11-29", "value": 4.24}, {"date": "2024-12-06", "value": 3.1}, {"date": "2024-12-13", "value": 4.9}, {"date": "2024-12-20", "value": 3.72}, {"date": "2024-12-27", "value": 3.85}, {"date": "2025-01-03", "value": 3.08}, {"date": "2025-01-10", "value": 4.08}, {"date": "2025-01-17", "value": 4.51}, {"date": "2025-01-24", "value": 3.69}, {"date": "2025-01-31", "value": 4.33}, {"date": "2025-02-07", "value": 3.91}, {"date": "2025-02-14", "value": 4.38}, {"date": "2025-02-21", "value": 4.19}, {"date": "2025-02-28", "value": 4.14}, {"date": "2025-03-07", "value": 3.29}, {"date": "2025-03-14", "value": 4.64}, {"date": "2025-03-21", "value": 4.61}, {"date": "2025-03-28", "value": 3.88}, {"date": "2025-04-04", "value": 3.24}, {"date": "2025-04-11", "value": 5.1}, {"date": "2025-04-18", "value": 3.55}, {"date": "2025-04-25", "value": 4.12}, {"date": "2025-05-02", "value": 4.01}, {"date": "2025-05-09", "value": 3.37}, {"date": "2025-05-16", "value": 3.51}, {"date": "2025-05-23", "value": 4.3}, {"date": "2025-05-30", "value": 3.91}, {"date": "2025-06-06", "value": 3.29}, {"date": "2025-06-13", "value": 4.36}, {"date": "2025-06-20", "value": 4.27}, {"date": "2025-06-27", "value": 2.31}, {"date": "2025-07-04", "value": 2.76}, {"date": "2025-07-11", "value": 3.52}, {"date": "2025-07-18", "value": 3.85}, {"date": "2025-07-25", "value": 2.7}, {"date": "2025-08-01", "value": 3.32}, {"date": "2025-08-08", "value": 3.58}, {"date": "2025-08-15", "value": 4.37}, {"date": "2025-08-22", "value": 3.81}, {"date": "2025-08-29", "value": 3.88}, {"date": "2025-09-05", "value": 2.75}, {"date": "2025-09-12", "value": 5.28}, {"date": "2025-09-19", "value": 4.48}, {"date": "2025-09-26", "value": 3.75}, {"date": "2025-10-03", "value": 3.59}, {"date": "2025-10-10", "value": 4.47}, {"date": "2025-10-17", "value": 4.2}, {"date": "2025-10-24", "value": 4.36}, {"date": "2025-10-31", "value": 4.37}, {"date": "2025-11-07", "value": 2.82}, {"date": "2025-11-14", "value": 4.16}, {"date": "2025-11-21", "value": 3.6}, {"date": "2025-11-28", "value": 3.61}, {"date": "2025-12-05", "value": 4.01}, {"date": "2025-12-12", "value": 4.66}, {"date": "2025-12-19", "value": 3.62}, {"date": "2025-12-26", "value": 3.44}, {"date": "2026-01-02", "value": 4.26}, {"date": "2026-01-09", "value": 4.31}, {"date": "2026-01-16", "value": 3.69}, {"date": "2026-01-23", "value": 4.59}, {"date": "2026-01-30", "value": 4.05}, {"date": "2026-02-06", "value": 3.74}, {"date": "2026-02-13", "value": 4.59}, {"date": "2026-02-20", "value": 4.31}, {"date": "2026-02-27", "value": 4.0}, {"date": "2026-03-06", "value": 3.43}, {"date": "2026-03-13", "value": 4.9}, {"date": "2026-03-20", "value": 3.32}, {"date": "2026-03-27", "value": 3.52}, {"date": "2026-04-03", "value": 4.15}, {"date": "2026-04-10", "value": 5.23}, {"date": "2026-04-17", "value": 4.8}, {"date": "2026-04-24", "value": 6.44}, {"date": "2026-05-01", "value": 4.75}, {"date": "2026-05-08", "value": 5.49}, {"date": "2026-05-15", "value": 5.6}, {"date": "2026-05-22", "value": 4.44}, {"date": "2026-05-29", "value": 5.87}, {"date": "2026-06-05", "value": 4.84}, {"date": "2026-06-12", "value": 4.33}, {"date": "2026-06-19", "value": 4.67}, {"date": "2026-06-26", "value": 4.01}, {"date": "2026-07-03", "value": 3.26}, {"date": "2026-07-10", "value": 3.72}, {"date": "2026-07-17", "value": 3.35}, {"date": "2026-07-24", "value": 3.47}, {"date": "2026-07-31", "value": 3.69}, {"date": "2026-08-07", "value": 3.06}, {"date": "2026-08-14", "value": 4.07}, {"date": "2026-08-21", "value": 3.79}, {"date": "2026-08-28", "value": 4.48}, {"date": "2026-09-04", "value": 3.42}, {"date": "2026-09-11", "value": 4.83}, {"date": "2026-09-18", "value": 3.28}, {"date": "2026-09-25", "value": 3.57}, {"date": "2026-10-02", "value": 4.76}, {"date": "2026-10-09", "value": 4.57}, {"date": "2026-10-16", "value": 3.44}, {"date": "2026-10-23", "value": 4.85}, {"date": "2026-10-30", "value": 3.68}, {"date": "2026-11-06", "value": 3.46}, {"date": "2026-11-13", "value": 4.49}, {"date": "2026-11-20", "value": 3.27}]}}, "cftc": {"latest": {"date": "2026-11-24", "open_interest": 1823549, "mm_long": 147143, "mm_short": 135229, "mm_net": 11914}, "wow_net_change": -3900, "ytd_percentile": 2.1, "ytd_high": 111731, "ytd_low": 11914, "history": [{"date": "2026-01-06", "open_interest": 1968879, "mm_long": 148771, "mm_short": 124243, "mm_net": 24528}, {"date": "2026-01-13", "open_interest": 2018789, "mm_long": 174209, "mm_short": 126639, "mm_net": 47570}, {"date": "2026-01-20", "open_interest": 1964359, "mm_long": 169655, "mm_short": 122155, "mm_net": 47500}, {"date": "2026-01-27", "open_interest": 2035649, "mm_long": 176380, "mm_short": 117333, "mm_net": 59047}, {"date": "2026-02-03", "open_interest": 2091314, "mm_long": 189550, "mm_short": 112790, "mm_net": 76760}, {"date": "2026-02-10", "open_interest": 2070538, "mm_long": 191747, "mm_short": 112601, "mm_net": 79146}, {"date": "2026-02-17", "open_interest": 2087493, "mm_long": 183954, "mm_short": 120169, "mm_net": 63785}, {"date": "2026-02-24", "open_interest": 2102705, "mm_long": 193433, "mm_short": 125733, "mm_net": 67700}, {"date": "2026-03-03", "open_interest": 2073033, "mm_long": 187335, "mm_short": 118950, "mm_net": 68385}, {"date": "2026-03-10", "open_interest": 2051321, "mm_long": 189998, "mm_short": 97876, "mm_net": 92122}, {"date": "2026-03-17", "open_interest": 2081576, "mm_long": 189353, "mm_short": 92982, "mm_net": 96371}, {"date": "2026-03-24", "open_interest": 2002065, "mm_long": 181139, "mm_short": 86803, "mm_net": 94336}, {"date": "2026-03-31", "open_interest": 2030970, "mm_long": 177780, "mm_short": 104433, "mm_net": 73347}, {"date": "2026-04-07", "open_interest": 2037857, "mm_long": 186768, "mm_short": 108068, "mm_net": 78700}, {"date": "2026-04-14", "open_interest": 2094492, "mm_long": 200130, "mm_short": 101762, "mm_net": 98368}, {"date": "2026-04-21", "open_interest": 1984747, "mm_long": 200831, "mm_short": 100944, "mm_net": 99887}, {"date": "2026-04-28", "open_interest": 2017038, "mm_long": 193329, "mm_short": 112998, "mm_net": 80331}, {"date": "2026-05-05", "open_interest": 2067827, "mm_long": 185755, "mm_short": 114964, "mm_net": 70791}, {"date": "2026-05-12", "open_interest": 2081927, "mm_long": 187332, "mm_short": 114531, "mm_net": 72801}, {"date": "2026-05-19", "open_interest": 2002950, "mm_long": 207565, "mm_short": 109346, "mm_net": 98219}, {"date": "2026-05-26", "open_interest": 2003795, "mm_long": 200581, "mm_short": 120657, "mm_net": 79924}, {"date": "2026-06-02", "open_interest": 2025180, "mm_long": 218787, "mm_short": 128022, "mm_net": 90765}, {"date": "2026-06-09", "open_interest": 2006635, "mm_long": 213483, "mm_short": 118758, "mm_net": 94725}, {"date": "2026-06-16", "open_interest": 2007709, "mm_long": 220173, "mm_short": 123945, "mm_net": 96228}, {"date": "2026-06-23", "open_interest": 1911877, "mm_long": 209683, "mm_short": 126811, "mm_net": 82872}, {"date": "2026-06-30", "open_interest": 1914443, "mm_long": 203601, "mm_short": 122319, "mm_net": 81282}, {"date": "2026-07-07", "open_interest": 1905761, "mm_long": 193113, "mm_short": 129072, "mm_net": 64041}, {"date": "2026-07-14", "open_interest": 1875496, "mm_long": 181161, "mm_short": 119187, "mm_net": 61974}, {"date": "2026-07-21", "open_interest": 1864487, "mm_long": 187469, "mm_short": 123490, "mm_net": 63979}, {"date": "2026-07-28", "open_interest": 1859795, "mm_long": 193959, "mm_short": 101016, "mm_net": 92943}, {"date": "2026-08-04", "open_interest": 1886816, "mm_long": 189518, "mm_short": 102560, "mm_net": 86958}, {"date": "2026-08-11", "open_interest": 1892429, "mm_long": 190554, "mm_short": 110638, "mm_net": 79916}, {"date": "2026-08-18", "open_interest": 1888960, "mm_long": 195538, "mm_short": 108059, "mm_net": 87479}, {"date": "2026-08-25", "open_interest": 1906740, "mm_long": 196882, "mm_short": 112862, "mm_net": 84020}, {"date": "2026-09-01", "open_interest": 1921085, "mm_long": 205300, "mm_short": 111019, "mm_net": 94281}, {"date": "2026-09-08", "open_interest": 1939911, "mm_long": 218960, "mm_short": 107229, "mm_net": 111731}, {"date": "2026-09-15", "open_interest": 1955764, "mm_long": 221896, "mm_short": 115617, "mm_net": 106279}, {"date": "2026-09-22", "open_interest": 1841811, "mm_long": 223190, "mm_short": 121362, "mm_net": 101828}, {"date": "2026-09-29", "open_interest": 1878576, "mm_long": 209028, "mm_short": 129436, "mm_net": 79592}, {"date": "2026-10-06", "open_interest": 1889422, "mm_long": 178353, "mm_short": 124755, "mm_net": 53598}, {"date": "2026-10-13", "open_interest": 1900179, "mm_long": 171973, "mm_short": 131399, "mm_net": 40574}, {"date": "2026-10-20", "open_interest": 1835144, "mm_long": 163413, "mm_short": 127226, "mm_net": 36187}, {"date": "2026-10-27", "open_interest": 1886280, "mm_long": 157433, "mm_short": 126305, "mm_net": 31128}, {"date": "2026-11-03", "open_interest": 1908732, "mm_long": 147382, "mm_short": 125654, "mm_net": 21728}, {"date": "2026-11-10", "open_interest": 1917473, "mm_long": 148092, "mm_short": 122378, "mm_net": 25714}, {"date": "2026-11-17", "open_interest": 1869789, "mm_long": 153611, "mm_short": 137797, "mm_net": 15814}, {"date": "2026-11-24", "open_interest": 1823549, "mm_long": 147143, "mm_short": 135229, "mm_net": 11914}]}, "geopolitics": {"hormuz": {"is_open": false, "days_closed": 275, "latest_transits": 1, "normal_transits": 85, "summary_text": "Is the Strait of Hormuz open? Effectively no, it is closed to commercial shipping as of 1 December 2026. 1 ship transited on November 22 vs ~85/day normal. Brent $91.56. The page refreshes every 5 minutes and the Brent price updates every 10.", "source": "https://straits.live/", "latest_transit_date": "November 22"}, "headlines": [{"tag": "Hormuz", "title": "Hormuz oil traffic is down 40 percent: Are Iran\u2019s tanker attacks working?", "source": "Al Jazeera", "pub_date": "Tue, 24 Nov 2026", "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQeWtaYWl0aXk3bE1SVS1CWDdMUy1NSmNQTUxHbTFRbFlFemVOS0FkZDE4TjVZWDNUODUycDJHTXpfaGp6SWwya2gxWVhJUlk1bWUxTmpjSk5UZm5wME5ZYWc5SkJsM1I2Vmx2c2paS3owWTdPX0pDN0ZXUUtQck11OHFfSVhwd18yakNEM3NBaTBPbmtTRjVNSnNISklHTUE3ZkJLclh4LXQzbUNZOGx3dC1n0gG3AUFVX3lxTE9yaW03aWdDZFBjTUh0YXhVMk5hdy0ybmpGQXZ5UVkwN3N3M0NrQkRTTVVwQkpEY3BBQ3ZxS0c2cmdyMUlNSlZrbmNWUzQzc05SN29ZS2h4dXJuVzdyWVFOcGVmbEFfaWxPNlpTT1JVdDJqdHRkaTE4QTZMZkFqNFl5RURUOHB6SWR5WmFTSldZcWhSa25SSVBjYkJhT09Od2Jvb2gzQzktYjZJWUxObGFoaW1kbjN1cw?oc=5"}, {"tag": "Hormuz", "title": "Iran says 3 oil tankers hit underwater mines despite US naval escort", "source": "The Hill", "pub_date": "Tue, 24 Nov 2026", "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPT0NqVElpRjVXNE1Wdm9KaUxvWGgwRmh4SWpGSy1oT2poQ29jNldCSnVidkMxREZTQktsUVRNY3NvT0RuVTFuWHpuWExiVEctR25YVWFtRzJDUE9MODNHRXV3dXVRVHhzdWd5Sl9rTVZpa3NkYUxNT0twUWlSaHdtZzd5SnJ5R0xTWF9v0gGQAUFVX3lxTE1OWUZjM1pXczRsdXlUWHJWWlVQLTU1NVBRRFYtVnhUeERwWnpUc3F5a1FpRy1jWmFQdkJmenVLQkRtSXBlVUtlNmxFNTlVRmk2UGtXOFJjVmM5cG53c3VUMWpVWTRod1E0SHJrMEhsc2hSOWR3N0dYTFpNTDlvZ3FuZWZncDVMYWJHdE1HbnVyeA?oc=5"}, {"tag": "Hormuz", "title": "Oil Tankers Steer Clear of Hormuz Ahead of US Blockade", "source": "EnergyNow.com", "pub_date": "Wed, 25 Nov 2026", "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPNU9IeGx0OVc2ODAzSWhONFFRTE5BYUZyX0NFZERkWUcyem1pTTNnVTNIeTVVTENCYlcxT0lQaTZMR3RRb1M5SnlFZ2R3ZlB6dDlWUHBoeF92bWpQNlpSSkloVlRjY24tYzJnYmxjS0tGNGNZS2lqT1c4QzdZUl81TGZuc1N2aXkyWEdKZjRn?oc=5"}, {"tag": "Hormuz", "title": "Tanker Traffic at Hormuz Ticks Up Despite Intensified Attacks", "source": "Crude Oil Prices Today | OilPrice.com", "pub_date": "Thu, 26 Nov 2026", "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNZFF3VXJKOWltd2ctUDMwWUtmSWFRSmdJRkdRWV9HYjZNQlZuam1xR0xRNThpeUI1ZGM4YWlfNzJlUkZ0ZEVKaldPZUNaMWRHcnNVZFdlY3hzU1h0eXE4TDk2a1l0dzFUMnZ3eDhJS3pscFo1Z2dNSlEyeHlXV1owMjRIbHd6UXE3SGVjaFhmVUV5ZEVudnBRQ3pIRWRaeDluM0JtS3g1QWJBNU9BdTJuelQyaF9vb2JP0gG-AUFVX3lxTE5GbmFScVpIU0gwQmNkelY2Z0xyVjBXekl2NG92NndUMEJtTlhCcGszRzZSTEhxVkx6d3JtNEo1R1RkbzFndGdPYkVucmppQzlUVHZyc0dJQU1FSWlYNy1KamZSVkxzVy1CdUlfZUthb1ZuVGZUZGhqUzA0ZXVYbXpZcUFXbzJPTF8wdzBDQjlKenFYLU83aTNLTFVXVmlWcktTbXpHU0pmX3ZfWWNoOFU0V2NsajBaU0dDbWlmVkE?oc=5"}, {"tag": "Houthi / KSA", "title": "Yemen's Houthis threaten to target Jeddah and other Saudi Red Sea ports", "source": "Reuters", "pub_date": "Wed, 25 Nov 2026", "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPbmE5cEFGWGFLVzVEUlVvWlE5NzJaT2p0MTUxclgxejJ2ZHJPbTQ5d1BLNzh6R2tFb251aWQ4dHBUTDRtaTlETkVick9uV1hKVkdZSjNPbFk5M2NBd1oxQXptdzAtLS1zVzlidDBDVXBmWFAyVnRzMGRmZHNGZVk4T3Y1aV9ycGZFcWxGejZ0T29BbG9EUks5QjZ0bzFVRG05YlVQemt4UDdDSEY5cUZrYzNsSU9VMGVX?oc=5"}, {"tag": "Houthi / KSA", "title": "Saudi-led coalition strikes Houthi targets as the Iran-backed group vows to hit key ports", "source": "CNBC", "pub_date": "Sun, 29 Nov 2026", "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQeE9ETXhlQk53OWQ4ZUw1MmN1V3A4TGdraDBQZHlPcEZlQVFVcm05dFhfZFJ2eTZTWnJTa3plcGRBYkdTSm52WDRWVko3NDNLVEI5SFZ0ZElCeS1iLWpWRkNWeVNRckhtTDRDZlBtMnM3UmNibmNNSzhvSkJ6dHR1eFRyd3LSAYoBQVVfeXFMT0ZRdW5hU0dRdHJsWHNaN1FkOWY2UnY5akR6dW1mWFlYaUllNGF6VVNLdzIwaXhrRE1KZXBFNWJCUUdfWTZfQ3NXbmtaVFloMm8zeDdval9GY2ZIM3JqMDM3M0F4S3dsZ1h2WWJfVzMwdGo0NWdmT1R4NXltTTZYdGp4U216TEtqSW13?oc=5"}, {"tag": "Houthi / KSA", "title": "Houthis target Saudi Arabia\u2019s Red Sea ports as strikes escalate", "source": "Al Jazeera", "pub_date": "Wed, 25 Nov 2026", "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOdGxhOFVRbGV4VWljWVZrRGUzSlRFN2dkQVc3dkVHWHZQdUlOYmVpbEpKdVdtYkdXRFVQVG11QlJleUZOeXZyVUdCRVg0UWw1YmVNUS02WlREdUJnVnBnRlF2TUJJM2hrUlNUSHUxRmF0YzRqM2QtR01kUUhvSHZHX25XeWRNZjdrMFF0VkRlVnMxbjNQOU1YcTl0cjJCNlZueGlOeXZIONIBrAFBVV95cUxPdEhLc01XWU5iX2xIa2VMdlBiZG1icV9TR1JsTGJJTl85Vkg2N25sY2JQYTJpb0tqYnhVRENFSUN5NkQxM3NBbG45WUQwdzk5UFB1LUFLRGUyeEExUkxlcW9UdUVBU2pteWVwdV9LMDhxbWZsb2lEVExfS0JmU0s5MVVrMVFaSHpoVnpSQTlTN0lSeEROZzFQMl9DemV6MFgxRkp0V1M2M0NoQm5J?oc=5"}, {"tag": "Houthi / KSA", "title": "Houthis Launch Retaliatory Attacks on Two Saudi Ports on Red Sea", "source": "Bloomberg.com", "pub_date": "Wed, 25 Nov 2026", "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOR1VYSkV6czVycUFWd0t1bDdZMWhuY05hV3RuYjhjVnhrSXZfdXBfd1VDRjZzaFJOYnlGNDhiWDhIeTBIQV9oMGZOaTJQNmlMdll1a285bDkyYmgyVEVvTkVfcG5XNEV2Nzg5d19VbzBlTmxBeE1YeWgzd0ZwWHR3REYwTzBXS1dyc3l6R3FGUVdxU29objAwM1o3Zl9MdjJBRzN5Y3BBMjVrR0o1TkswQXRxMjkydw?oc=5"}, {"tag": "OPEC+ / Balance", "title": "OPEC+ fails to make progress on key 2027 decisions as rifts emerge", "source": "Reuters", "pub_date": "Sun, 29 Nov 2026", "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNLVd0djVRVUhUenVMUUhzbUtiV1JDbEozenJyMTNwUHRuMFdQdi16bGVrT0Y4SFN2UmFIcG1YSC0tYWRTVWdKLThRUUY3dGFHano0XzlLeUNmelIxS0pGR0xHdVpKVXIwTVNPdTByQ3M5MjFGMDV2VngySXJzM3ZoTG1tOWFaeDdyRTJJcUtHMUxHNFNvcVhqa2hxZHZtaUNsZWRRcFRlbTlMVVgtUEQ5Sm9xRHpCYl92Ync?oc=5"}, {"tag": "OPEC+ / Balance", "title": "Global Oil Demand to Rise More Slowly as Prices Rally, IEA Says", "source": "EnergyNow.com", "pub_date": "Thu, 26 Nov 2026", "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNSVZ5cG5YcGd5S2x6bmozSEtSNWFVV21TSGlJZlBodTVHQmE5dHZaTEhWem9zZ2V4ZnpfQU00dFVnTm4zbG03SlFfYjd0NW9LYUoyUEFHRnVkd254LWNnYjFUM09KR0t0a1R6UzBGTHlncnlYTFJ1OWJyd0dEZHVUUWg3ZUhPQjRjZjNVeFFRWkdUYl9uVHN3Wg?oc=5"}]}, "scorecard": {"composite_score": 71, "rating": "Strongly Bullish", "verdict": "Strongly Bullish \u00b7 Acute Supply-Shock Risk (Glut Premature)", "bull_points": 81, "bear_points": 10, "wow_score_delta": null, "signals": [{"pillar": "Physical Curve (Brent M1\u2013M2)", "reading": "+$4.40/bbl backwardation", "stance": "Strongly Bullish (Tight)", "score": 25, "max_weight": 25, "tone": "bull", "note": "Steep prompt premium contradicts physical glut."}, {"pillar": "Strait of Hormuz Chokepoint", "reading": "Day 275 (1 vs ~85/d)", "stance": "Strongly Bullish (Chokepoint)", "score": 25, "max_weight": 25, "tone": "bull", "note": "Commercial shipping remains severely impaired."}, {"pillar": "U.S. SPR Cushion", "reading": "273.5M bbl (-2.89M WoW)", "stance": "Strongly Bullish (No Cushion)", "score": 20, "max_weight": 20, "tone": "bull", "note": "Four-decade low; minimal emergency supply left."}, {"pillar": "Commercial & Distillate Stocks", "reading": "Crude +1.11M WoW \u00b7 Dist YoY -5.9%", "stance": "Bullish (Draws / Tight Products)", "score": 1, "max_weight": 10, "tone": "bull", "note": "Tracks whether surplus is actually landing in U.S. tanks."}, {"pillar": "CFTC WTI Positioning", "reading": "11,914 net long (2nd pct YTD)", "stance": "Bullish (Washed Out)", "score": 10, "max_weight": 10, "tone": "bull", "note": "Extreme short-covering / re-leveraging asymmetry."}, {"pillar": "30-Day Price Momentum", "reading": "Brent -24.2% (30d)", "stance": "Bearish (Paper Sell-off)", "score": -10, "max_weight": 10, "tone": "bear", "note": "Market aggressively pricing forward surplus / ceasefire."}]}, "summary": {"headline": "Composite Score: +71/100 (Strongly Bullish). Physical indicators (81 bull pts) outweigh paper/momentum drag (10 bear pts).", "bullets": [{"topic": "Prices & Curve", "text": "Prompt Brent sits at $95.82/bbl (Jan '27, active Feb '27 $91.42) and WTI at $83.37/bbl (Brent\u2013WTI spread $8.05). Despite a -24.2% 30-day pullback in continuous futures, Brent's M1\u2013M2 spread of +4.40/bbl signals steep backwardation (tight near-term physical barrels)."}, {"topic": "SPR & Buffers", "text": "U.S. SPR fell -2.89M bbl WoW to 273.5M bbl (-33.5% YoY), leaving virtually no emergency cushion. Commercial crude moved +1.11M to 418.9M bbl, while distillates sit at 105.6M (-5.9% YoY), jet fuel at 43.2M, and U.S. crude exports at 3.27 mb/d."}, {"topic": "Speculative Positioning", "text": "CFTC Managed Money WTI net longs stand at 11,914 contracts (-3,900 WoW; 2nd percentile YTD as of 2026-11-24). Positioning is heavily washed out, creating asymmetric upside squeeze risk on any fresh supply disruption."}, {"topic": "Chokepoints & Geopolitics", "text": "Strait of Hormuz remains closed (Day 275, 1 transit vs ~85/d normal). Red Sea / KSA watch: \"Yemen's Houthis threaten to target Jeddah and other Saudi Red Sea ports.\" Supply/OPEC+ watch: \"OPEC+ fails to make progress on key 2027 decisions as rifts emerge.\""}]}, "weekly_history": [{"week": "2026-W49", "run_date": "2026-12-01", "composite_score": 71, "rating": "Strongly Bullish", "brent_prompt": 95.82, "brent_active": 91.42, "wti_prompt": 83.37, "brent_wti_spread": 8.05, "brent_m1_m2": 4.4, "spr_mb": 273.47, "comm_crude_mb": 418.91, "distillates_mb": 105.62, "jet_fuel_mb": 43.2, "crude_exports_mbd": 3.27, "cftc_mm_net": 11914, "hormuz_days_closed": 275, "verdict": "Strongly Bullish \u00b7 Acute Supply-Shock Risk (Glut Premature)"}]};
+    let currentRangeDays = 90;
+    let activeHeadlineTag = "All";
+
+    const fmt = (n, d = 2, prefix = "", suffix = "") =>
+      n === null || n === undefined || Number.isNaN(n) ? "—" : `${prefix}${Number(n).toFixed(d)}${suffix}`;
+    const fmtSign = (n, d = 2, prefix = "", suffix = "") =>
+      n === null || n === undefined || Number.isNaN(n) ? "—" : `${n >= 0 ? "+" : ""}${prefix}${Number(n).toFixed(d)}${suffix}`;
+
+    const tip = document.getElementById("tooltip");
+    function showTip(evt, html) {
+      tip.innerHTML = html;
+      tip.style.opacity = "1";
+      const x = Math.min(window.innerWidth - 220, evt.clientX + 12);
+      const y = Math.max(12, evt.clientY - 48);
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    }
+    function hideTip() { tip.style.opacity = "0"; }
+
+    // Reusable clean SVG line/area chart
+    function drawLineChart(containerId, seriesList, opts = {}) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const W = Math.max(460, el.clientWidth || 560);
+      const H = opts.height || 230;
+      const pad = { t: 18, r: 18, b: 30, l: 48 };
+      const allPts = seriesList.flatMap(s => s.points);
+      if (!allPts.length) {
+        el.innerHTML = '<div class="text-xs text-[var(--muted-foreground)] py-8 text-center">No data available</div>';
+        return;
+      }
+      const labels = seriesList[0].points.map(p => p.x);
+      let yMin = Math.min(...allPts.map(p => p.y));
+      let yMax = Math.max(...allPts.map(p => p.y));
+      if (opts.includeZero) { yMin = Math.min(0, yMin); yMax = Math.max(0, yMax); }
+      const span = yMax - yMin || 1;
+      yMin -= span * 0.08;
+      yMax += span * 0.08;
+
+      const xScale = i => pad.l + (i / Math.max(1, labels.length - 1)) * (W - pad.l - pad.r);
+      const yScale = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
+
+      let grid = "";
+      for (let k = 0; k <= 4; k++) {
+        const val = yMin + (k / 4) * (yMax - yMin);
+        const y = yScale(val);
+        grid += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3" />`;
+        grid += `<text x="${pad.l - 6}" y="${y + 4}" text-anchor="end">${opts.yFmt ? opts.yFmt(val) : val.toFixed(1)}</text>`;
+      }
+
+      // X ticks
+      const tickCount = Math.min(6, labels.length);
+      let xTicks = "";
+      for (let t = 0; t < tickCount; t++) {
+        const idx = Math.round((t / Math.max(1, tickCount - 1)) * (labels.length - 1));
+        const x = xScale(idx);
+        const lbl = labels[idx].length === 10 ? labels[idx].slice(5) : labels[idx];
+        xTicks += `<text x="${x}" y="${H - 8}" text-anchor="middle">${lbl}</text>`;
+      }
+
+      let zeroLine = "";
+      if (yMin < 0 && yMax > 0) {
+        const zy = yScale(0);
+        zeroLine = `<line x1="${pad.l}" y1="${zy}" x2="${W - pad.r}" y2="${zy}" stroke="var(--muted-foreground)" stroke-width="1" stroke-dasharray="4,2" />`;
+      }
+
+      let paths = "";
+      let legend = "";
+      seriesList.forEach((s, si) => {
+        const d = s.points.map((p, i) => `${i === 0 ? "M" : "L"}${xScale(i).toFixed(1)},${yScale(p.y).toFixed(1)}`).join(" ");
+        paths += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.2" />`;
+        if (s.dots) {
+          s.points.forEach((p, i) => {
+            paths += `<circle cx="${xScale(i).toFixed(1)}" cy="${yScale(p.y).toFixed(1)}" r="3.5" fill="${s.color}" />`;
+          });
+        }
+        legend += `<span class="inline-flex items-center gap-1.5 mr-3"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${s.color}"></span>${s.name}</span>`;
+      });
+
+      // Hover hit strips
+      let hits = "";
+      const stepW = (W - pad.l - pad.r) / Math.max(1, labels.length);
+      labels.forEach((lbl, i) => {
+        const cx = xScale(i);
+        const rows = seriesList.map(s => {
+          const pt = s.points[i];
+          return pt ? `<div><span style="color:${s.color}">●</span> ${s.name}: <b>${opts.tipFmt ? opts.tipFmt(pt.y) : pt.y}</b></div>` : "";
+        }).join("");
+        const extra = opts.extraTip ? opts.extraTip(i) : "";
+        const tipHtml = `<div class="font-semibold mb-0.5">${lbl}</div>${rows}${extra}`;
+        hits += `<rect x="${(cx - stepW/2).toFixed(1)}" y="${pad.t}" width="${Math.max(4, stepW).toFixed(1)}" height="${H - pad.t - pad.b}" fill="transparent"
+          onmouseenter="showTip(event, decodeURIComponent('${encodeURIComponent(tipHtml)}'))"
+          onmousemove="showTip(event, decodeURIComponent('${encodeURIComponent(tipHtml)}'))"
+          onmouseleave="hideTip()" />`;
+      });
+
+      el.innerHTML = `
+        <div class="text-xs text-[var(--muted-foreground)] mb-1">${legend}</div>
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block">
+          ${grid}${zeroLine}${xTicks}${paths}${hits}
+        </svg>`;
+    }
+
+    function renderHeaderAndKPIs() {
+      const p = DATA.prices;
+      const e = DATA.eia;
+      const c = DATA.cftc;
+      const g = DATA.geopolitics;
+      const s = DATA.scorecard;
+
+      const hPill = document.getElementById("hormuz-pill");
+      if (!g.hormuz.is_open) {
+        hPill.textContent = g.hormuz.days_closed ? `Hormuz Closed · Day ${g.hormuz.days_closed}` : "Hormuz Restricted";
+        hPill.style.background = "color-mix(in srgb, var(--error) 18%, transparent)";
+        hPill.style.color = "var(--error)";
+      } else {
+        hPill.textContent = "Hormuz Open";
+        hPill.style.background = "color-mix(in srgb, var(--success) 18%, transparent)";
+        hPill.style.color = "var(--success)";
+      }
+
+      document.getElementById("subtitle").textContent =
+        `As of ${DATA.generated_at_utc} · Free public feeds (EIA, CFTC, Yahoo Finance, Straits.live)`;
+      document.getElementById("verdict-badge").textContent = s.verdict;
+      document.getElementById("release-meta").textContent =
+        `EIA Released: ${e.spr.release_date || "—"} · Next: ${e.spr.next_release || "—"}`;
+      document.getElementById("gen-ts").textContent = `Updated ${DATA.generated_at_utc}`;
+
+      const kpis = [
+        {
+          label: `Brent (${p.brent_prompt_label})`,
+          val: fmt(p.brent_prompt, 2, "$"),
+          sub: `${p.brent_active_label}: ${fmt(p.brent_active, 2, "$")} · 30d ${fmtSign(p.brent_1m_pct, 1, "", "%")}`,
+          tone: (p.brent_1m_pct || 0) < 0 ? "var(--error)" : "var(--success)"
+        },
+        {
+          label: `WTI (${p.wti_prompt_label})`,
+          val: fmt(p.wti_prompt, 2, "$"),
+          sub: `Brent–WTI: ${fmt(p.brent_wti_spread, 2, "$")} · 30d ${fmtSign(p.wti_1m_pct, 1, "", "%")}`,
+          tone: (p.wti_1m_pct || 0) < 0 ? "var(--error)" : "var(--success)"
+        },
+        {
+          label: "Brent M1–M2 Spread",
+          val: fmtSign(p.brent_m1_m2, 2, "$"),
+          sub: (p.brent_m1_m2 || 0) > 0 ? "Backwardation (physical tightness)" : "Contango (physical surplus)",
+          tone: (p.brent_m1_m2 || 0) > 0 ? "var(--warning)" : "var(--success)"
+        },
+        {
+          label: "U.S. SPR Reserve",
+          val: fmt((e.spr.latest || {}).value, 1, "", "M bbl"),
+          sub: `WoW: ${fmtSign(e.spr.wow_change, 2, "", "M")} · YoY: ${fmtSign(e.spr.yoy_pct, 1, "", "%")}`,
+          tone: ((e.spr.latest || {}).value || 999) < 300 ? "var(--error)" : "var(--foreground)"
+        },
+        {
+          label: "CFTC WTI Net Long",
+          val: c.latest ? c.latest.mm_net.toLocaleString() : "—",
+          sub: `WoW: ${c.wow_net_change !== null ? (c.wow_net_change >= 0 ? "+" : "") + c.wow_net_change.toLocaleString() : "—"} · ${fmt(c.ytd_percentile, 0, "", "th pct")}`,
+          tone: (c.ytd_percentile || 50) <= 20 ? "var(--warning)" : "var(--foreground)"
+        }
+      ];
+
+      document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 min-w-0">
+          <div class="text-xs text-[var(--muted-foreground)]">${k.label}</div>
+          <div class="text-xl font-bold font-mono tabular-nums mt-1" style="color:${k.tone}">${k.val}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1 truncate" title="${k.sub}">${k.sub}</div>
+        </div>
+      `).join("");
+
+      // Composite Score Gauge
+      const score = s.composite_score;
+      const cNum = document.getElementById("composite-num");
+      cNum.textContent = (score >= 0 ? "+" : "") + score;
+      const toneColor = score >= 20 ? "var(--error)" : score <= -20 ? "var(--success)" : "var(--warning)";
+      cNum.style.color = toneColor;
+
+      const cRat = document.getElementById("composite-rating");
+      cRat.textContent = s.rating;
+      cRat.style.background = `color-mix(in srgb, ${toneColor} 16%, transparent)`;
+      cRat.style.color = toneColor;
+
+      const wowEl = document.getElementById("score-wow");
+      wowEl.textContent = s.wow_score_delta !== null && s.wow_score_delta !== undefined
+        ? `WoW: ${s.wow_score_delta >= 0 ? "+" : ""}${s.wow_score_delta} pts`
+        : "Baseline Week";
+
+      const pctPos = Math.max(2, Math.min(98, ((score + 100) / 200) * 100));
+      document.getElementById("gauge-marker").style.left = pctPos + "%";
+      document.getElementById("composite-breakdown").innerHTML =
+        `<span>Bullish: <b style="color:var(--error)">+${s.bull_points}</b></span><span>Bearish: <b style="color:var(--success)">-${s.bear_points}</b></span>`;
+
+      // Weekly Executive Summary
+      const sm = DATA.summary || { headline: "", bullets: [] };
+      document.getElementById("summary-headline").textContent = sm.headline;
+      document.getElementById("summary-bullets").innerHTML = (sm.bullets || []).map(b =>
+        `<li><span class="font-semibold text-[var(--foreground)]">${b.topic}:</span> ${b.text}</li>`
+      ).join("");
+    }
+
+    function renderOverview() {
+      const p = DATA.prices;
+      const slice = p.daily_history.slice(-currentRangeDays);
+      drawLineChart("chart-prices", [
+        { name: "Brent (BZ=F)", color: "var(--chart-1)", points: slice.map(d => ({ x: d.date, y: d.brent })) },
+        { name: "WTI (CL=F)", color: "var(--chart-2)", points: slice.map(d => ({ x: d.date, y: d.wti })) }
+      ], {
+        height: 240,
+        yFmt: v => "$" + v.toFixed(0),
+        tipFmt: v => "$" + v.toFixed(2),
+        extraTip: i => `<div class="text-[var(--muted-foreground)] mt-0.5">Brent–WTI: <b>$${slice[i].spread.toFixed(2)}</b></div>`
+      });
+
+      const curveLen = Math.min(p.brent_curve.length, p.wti_curve.length);
+      drawLineChart("chart-curve", [
+        { name: "Brent Curve", color: "var(--chart-1)", dots: true, points: p.brent_curve.slice(0, curveLen).map(c => ({ x: c.label, y: c.price })) },
+        { name: "WTI Curve", color: "var(--chart-2)", dots: true, points: p.wti_curve.slice(0, curveLen).map(c => ({ x: c.label, y: c.price })) }
+      ], {
+        height: 200,
+        yFmt: v => "$" + v.toFixed(0),
+        tipFmt: v => "$" + v.toFixed(2)
+      });
+
+      document.getElementById("curve-notes").innerHTML = `
+        <div class="flex justify-between"><span>Brent M1–M2:</span><span class="font-mono text-[var(--foreground)]">${fmtSign(p.brent_m1_m2, 2, "$")}/bbl</span></div>
+        <div class="flex justify-between"><span>Brent M2–M3:</span><span class="font-mono text-[var(--foreground)]">${fmtSign(p.brent_m2_m3, 2, "$")}/bbl</span></div>
+        <div class="flex justify-between"><span>WTI M1–M2:</span><span class="font-mono text-[var(--foreground)]">${fmtSign(p.wti_m1_m2, 2, "$")}/bbl</span></div>
+      `;
+
+      const sc = DATA.scorecard;
+      document.getElementById("score-tally").textContent = `Composite: ${sc.composite_score >= 0 ? "+" : ""}${sc.composite_score}/100 (+${sc.bull_points} bull / -${sc.bear_points} bear)`;
+      document.getElementById("scorecard-list").innerHTML = sc.signals.map(sig => {
+        const color = sig.tone === "bull" ? "var(--error)" : sig.tone === "bear" ? "var(--success)" : "var(--muted-foreground)";
+        const sTxt = `${sig.score >= 0 ? "+" : ""}${sig.score} / ±${sig.max_weight}`;
+        return `
+          <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-[var(--muted-foreground)]">${sig.pillar}</span>
+              <span class="text-xs font-mono font-semibold" style="color:${color}">${sTxt}</span>
+            </div>
+            <div class="text-sm font-mono font-semibold mt-0.5">${sig.reading}</div>
+            <div class="text-xs font-medium mt-1" style="color:${color}">${sig.stance}</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${sig.note || ""}</div>
+          </div>`;
+      }).join("");
+
+      document.querySelectorAll(".range-btn").forEach(btn => {
+        const active = Number(btn.dataset.days) === currentRangeDays;
+        btn.style.background = active ? "var(--primary)" : "transparent";
+        btn.style.color = active ? "#fff" : "var(--muted-foreground)";
+      });
+    }
+
+    function renderBuffers() {
+      const e = DATA.eia;
+      document.getElementById("spr-stat").textContent = `${fmt((e.spr.latest||{}).value, 1, "", "M")} (${fmtSign(e.spr.wow_change, 2, "", "M WoW")})`;
+      document.getElementById("comm-stat").textContent = `${fmt((e.commercial_crude.latest||{}).value, 1, "", "M")} (${fmtSign(e.commercial_crude.wow_change, 2, "", "M WoW")})`;
+      document.getElementById("dist-stat").textContent = `Dist ${fmt((e.distillates.latest||{}).value, 1, "", "M")} · Jet ${fmt((e.jet_fuel.latest||{}).value, 1, "", "M")}`;
+      document.getElementById("exp-stat").textContent = `${fmt((e.crude_exports.latest||{}).value, 2, "", " mb/d")}`;
+
+      drawLineChart("chart-spr", [
+        { name: "SPR (M bbl)", color: "var(--chart-4)", points: e.spr.history.slice(-52).map(d => ({ x: d.date, y: d.value })) }
+      ], { height: 210, yFmt: v => v.toFixed(0) + "M", tipFmt: v => v.toFixed(2) + "M bbl" });
+
+      drawLineChart("chart-comm", [
+        { name: "Commercial Crude (M bbl)", color: "var(--chart-1)", points: e.commercial_crude.history.slice(-52).map(d => ({ x: d.date, y: d.value })) }
+      ], { height: 210, yFmt: v => v.toFixed(0) + "M", tipFmt: v => v.toFixed(2) + "M bbl" });
+
+      drawLineChart("chart-products", [
+        { name: "Distillates (M bbl)", color: "var(--chart-2)", points: e.distillates.history.slice(-52).map(d => ({ x: d.date, y: d.value })) },
+        { name: "Jet Fuel (M bbl)", color: "var(--chart-5)", points: e.jet_fuel.history.slice(-52).map(d => ({ x: d.date, y: d.value })) }
+      ], { height: 210, yFmt: v => v.toFixed(0) + "M", tipFmt: v => v.toFixed(2) + "M bbl" });
+
+      drawLineChart("chart-exports", [
+        { name: "U.S. Crude Exports (mb/d)", color: "var(--chart-3)", points: e.crude_exports.history.slice(-52).map(d => ({ x: d.date, y: d.value })) }
+      ], { height: 210, yFmt: v => v.toFixed(1), tipFmt: v => v.toFixed(2) + " mb/d" });
+    }
+
+    function renderPositioning() {
+      const c = DATA.cftc;
+      const latest = c.latest || {};
+      document.getElementById("cftc-summary").textContent =
+        latest.date ? `Report Date: ${latest.date} · YTD ${fmt(c.ytd_percentile, 0, "", "th pct")}` : "";
+
+      drawLineChart("chart-cftc", [
+        { name: "Managed Money Net Long", color: "var(--chart-1)", points: c.history.map(h => ({ x: h.date, y: h.mm_net })) }
+      ], {
+        height: 240,
+        includeZero: true,
+        yFmt: v => (v / 1000).toFixed(0) + "k",
+        tipFmt: v => Math.round(v).toLocaleString() + " contracts"
+      });
+
+      const cards = [
+        ["Managed Money Longs", latest.mm_long ? latest.mm_long.toLocaleString() : "—"],
+        ["Managed Money Shorts", latest.mm_short ? latest.mm_short.toLocaleString() : "—"],
+        ["Open Interest", latest.open_interest ? latest.open_interest.toLocaleString() : "—"],
+        ["YTD Net Range", c.ytd_low !== null ? `${c.ytd_low.toLocaleString()} to ${c.ytd_high.toLocaleString()}` : "—"]
+      ];
+      document.getElementById("cftc-cards").innerHTML = cards.map(([lbl, val]) => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">${lbl}</div>
+          <div class="text-base font-bold font-mono mt-1">${val}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderGeopolitics() {
+      const g = DATA.geopolitics;
+      document.getElementById("hormuz-detail").textContent = g.hormuz.summary_text || "";
+
+      const tags = ["All", ...Array.from(new Set(g.headlines.map(h => h.tag)))];
+      document.getElementById("tag-filters").innerHTML = tags.map(t => `
+        <button class="tag-btn px-2.5 py-1 rounded border border-[var(--border)]" data-tag="${t}"
+          style="background:${t === activeHeadlineTag ? 'var(--primary)' : 'transparent'};color:${t === activeHeadlineTag ? '#fff' : 'var(--muted-foreground)'}">${t}</button>
+      `).join("");
+
+      document.querySelectorAll(".tag-btn").forEach(b => b.addEventListener("click", () => {
+        activeHeadlineTag = b.dataset.tag;
+        renderGeopolitics();
+      }));
+
+      const filtered = activeHeadlineTag === "All" ? g.headlines : g.headlines.filter(h => h.tag === activeHeadlineTag);
+      document.getElementById("headline-list").innerHTML = filtered.map(h => `
+        <div class="py-2.5 flex flex-wrap items-baseline justify-between gap-2">
+          <div class="min-w-0">
+            <span class="inline-block px-2 py-0.5 rounded text-xs font-medium mr-2 border border-[var(--border)] text-[var(--muted-foreground)]">${h.tag}</span>
+            <a href="${h.link}" target="_blank" rel="noopener noreferrer" class="text-sm hover:underline text-[var(--foreground)]">${h.title}</a>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)] whitespace-nowrap">${h.source} · ${h.pub_date}</span>
+        </div>
+      `).join("") || '<div class="py-4 text-xs text-[var(--muted-foreground)]">No headlines fetched.</div>';
+    }
+
+    function renderHistory() {
+      const rows = (DATA.weekly_history || []).slice().reverse();
+      document.getElementById("history-tbody").innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-2 pr-3 font-semibold">${r.week}</td>
+          <td class="py-2 pr-3">${r.run_date}</td>
+          <td class="py-2 pr-3 font-semibold">${r.composite_score !== null && r.composite_score !== undefined ? (r.composite_score >= 0 ? "+" : "") + r.composite_score : "—"}</td>
+          <td class="py-2 pr-3">${fmt(r.brent_prompt, 2, "$")}</td>
+          <td class="py-2 pr-3">${fmt(r.wti_prompt, 2, "$")}</td>
+          <td class="py-2 pr-3">${fmtSign(r.brent_m1_m2, 2, "$")}</td>
+          <td class="py-2 pr-3">${fmt(r.spr_mb, 1)}</td>
+          <td class="py-2 pr-3">${fmt(r.comm_crude_mb, 1)}</td>
+          <td class="py-2 pr-3">${r.cftc_mm_net !== null ? r.cftc_mm_net.toLocaleString() : "—"}</td>
+          <td class="py-2 font-sans">${r.verdict}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.dataset.active = (b.dataset.tab === target) ? "true" : "false");
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + target));
+        if (target === "overview") renderOverview();
+        if (target === "buffers") renderBuffers();
+        if (target === "positioning") renderPositioning();
+        if (target === "geopolitics") renderGeopolitics();
+        if (target === "history") renderHistory();
+      });
+    });
+
+    document.querySelectorAll(".range-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentRangeDays = Number(btn.dataset.days);
+        renderOverview();
+      });
+    });
+
+    renderHeaderAndKPIs();
+    renderOverview();
+    window.addEventListener("resize", () => {
+      const activeTab = document.querySelector('.tab-btn[data-active="true"]')?.dataset.tab;
+      if (activeTab === "overview") renderOverview();
+      if (activeTab === "buffers") renderBuffers();
+      if (activeTab === "positioning") renderPositioning();
+    });
+  </script>
+</body>
+</html>

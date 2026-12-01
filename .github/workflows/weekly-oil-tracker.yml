@@ -1,0 +1,40 @@
+name: Weekly Oil Market Tracker
+
+on:
+  schedule:
+    # Runs every Friday at 22:00 UTC (5:00 PM ET / 6:00 PM EDT),
+    # after EIA (Wed 10:30 AM ET) and CFTC COT (Fri 3:30 PM ET) publish.
+    - cron: "0 22 * * 5"
+  workflow_dispatch: # Allows manual one-click runs in the GitHub Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update-oil-tracker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch live data and build dashboard
+        run: |
+          python3 fetch_and_build.py
+          cp dashboard.html index.html
+
+      - name: Commit and push updated weekly snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dashboard.html index.html weekly_brief.md data/
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Weekly oil tracker update ($(date -u +'%Y-%m-%d'))"
+            git push
+          fi

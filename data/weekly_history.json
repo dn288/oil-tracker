@@ -1,0 +1,21 @@
+[
+  {
+    "week": "2026-W49",
+    "run_date": "2026-12-01",
+    "composite_score": 71,
+    "rating": "Strongly Bullish",
+    "brent_prompt": 95.82,
+    "brent_active": 91.42,
+    "wti_prompt": 83.37,
+    "brent_wti_spread": 8.05,
+    "brent_m1_m2": 4.4,
+    "spr_mb": 273.47,
+    "comm_crude_mb": 418.91,
+    "distillates_mb": 105.62,
+    "jet_fuel_mb": 43.2,
+    "crude_exports_mbd": 3.27,
+    "cftc_mm_net": 11914,
+    "hormuz_days_closed": 275,
+    "verdict": "Strongly Bullish \u00b7 Acute Supply-Shock Risk (Glut Premature)"
+  }
+]
