@@ -1,35 +1,35 @@
-# Weekly Oil Market Brief (2026-12-01 09:17 UTC)
+# Weekly Oil Market Brief (2026-12-05 03:12 UTC)
 
-**Composite Score:** `+71 / 100` — **Strongly Bullish**
+**Composite Score:** `+78 / 100` — **Strongly Bullish**
 **Verdict:** Strongly Bullish · Acute Supply-Shock Risk (Glut Premature)
 
 ## Executive Summary
 
-> Composite Score: +71/100 (Strongly Bullish). Physical indicators (81 bull pts) outweigh paper/momentum drag (10 bear pts).
+> Composite Score: +78/100 (Strongly Bullish). Physical indicators (80 bull pts) outweigh paper/momentum drag (2 bear pts).
 
-- **Prices & Curve:** Prompt Brent sits at $95.82/bbl (Jan '27, active Feb '27 $91.36) and WTI at $83.38/bbl (Brent–WTI spread $7.98). Despite a -24.3% 30-day pullback in continuous futures, Brent's M1–M2 spread of +4.46/bbl signals steep backwardation (tight near-term physical barrels).
-- **SPR & Buffers:** U.S. SPR fell -2.89M bbl WoW to 273.5M bbl (-33.5% YoY), leaving virtually no emergency cushion. Commercial crude moved +1.11M to 418.9M bbl, while distillates sit at 105.6M (-5.9% YoY), jet fuel at 43.2M, and U.S. crude exports at 3.27 mb/d.
-- **Speculative Positioning:** CFTC Managed Money WTI net longs stand at 11,914 contracts (-3,900 WoW; 2nd percentile YTD as of 2026-11-24). Positioning is heavily washed out, creating asymmetric upside squeeze risk on any fresh supply disruption.
-- **Chokepoints & Geopolitics:** Strait of Hormuz remains closed (Day 275, 1 transit vs ~85/d normal). Red Sea / KSA watch: "Yemen's Houthis threaten to target Jeddah and other Saudi Red Sea ports." Supply/OPEC+ watch: "OPEC+ fails to make progress on key 2027 decisions as rifts emerge."
+- **Prices & Curve:** Prompt Brent sits at $91.63/bbl (Feb '27, active Mar '27 $88.79) and WTI at $83.07/bbl (Brent–WTI spread $5.72). Despite a -3.2% 30-day pullback in continuous futures, Brent's M1–M2 spread of +2.84/bbl signals steep backwardation (tight near-term physical barrels).
+- **SPR & Buffers:** U.S. SPR fell -3.01M bbl WoW to 270.5M bbl (-34.3% YoY), leaving virtually no emergency cushion. Commercial crude moved +3.28M to 422.2M bbl, while distillates sit at 106.8M (-6.5% YoY), jet fuel at 45.4M, and U.S. crude exports at 3.72 mb/d.
+- **Speculative Positioning:** CFTC Managed Money WTI net longs stand at 11,962 contracts (+48 WoW; 4th percentile YTD as of 2026-12-01). Positioning is heavily washed out, creating asymmetric upside squeeze risk on any fresh supply disruption.
+- **Chokepoints & Geopolitics:** Strait of Hormuz remains closed (Day 279, 3 transit vs ~85/d normal). Red Sea / KSA watch: "Saudi-led coalition strikes Houthi targets as the Iran-backed group vows to hit key ports." Supply/OPEC+ watch: "OPEC+ fails to make progress on key 2027 decisions as rifts emerge."
 
 ## Bullish vs. Bearish Scorecard
 
 | Pillar | Reading | Score | Stance |
 | :--- | :--- | :---: | :--- |
-| Physical Curve (Brent M1–M2) | +$4.46/bbl backwardation | `+25 / ±25` | Strongly Bullish (Tight) |
-| Strait of Hormuz Chokepoint | Day 275 (1 vs ~85/d) | `+25 / ±25` | Strongly Bullish (Chokepoint) |
-| U.S. SPR Cushion | 273.5M bbl (-2.89M WoW) | `+20 / ±20` | Strongly Bullish (No Cushion) |
-| Commercial & Distillate Stocks | Crude +1.11M WoW · Dist YoY -5.9% | `+1 / ±10` | Bullish (Draws / Tight Products) |
-| CFTC WTI Positioning | 11,914 net long (2nd pct YTD) | `+10 / ±10` | Bullish (Washed Out) |
-| 30-Day Price Momentum | Brent -24.3% (30d) | `-10 / ±10` | Bearish (Paper Sell-off) |
+| Physical Curve (Brent M1–M2) | +$2.84/bbl backwardation | `+25 / ±25` | Strongly Bullish (Tight) |
+| Strait of Hormuz Chokepoint | Day 279 (3 vs ~85/d) | `+25 / ±25` | Strongly Bullish (Chokepoint) |
+| U.S. SPR Cushion | 270.5M bbl (-3.01M WoW) | `+20 / ±20` | Strongly Bullish (No Cushion) |
+| Commercial & Distillate Stocks | Crude +3.28M WoW · Dist YoY -6.5% | `-2 / ±10` | Bearish (Stocks Building) |
+| CFTC WTI Positioning | 11,962 net long (4th pct YTD) | `+10 / ±10` | Bullish (Washed Out) |
+| 30-Day Price Momentum | Brent -3.2% (30d) | `+0 / ±10` | Neutral (Range-Bound) |
 
 ## Top 7-Day Headlines
 
-- **[Hormuz]** [Hormuz oil traffic is down 40 percent: Are Iran’s tanker attacks working?](https://news.google.com/rss/articles/CBMisgFBVV95cUxQeWtaYWl0aXk3bE1SVS1CWDdMUy1NSmNQTUxHbTFRbFlFemVOS0FkZDE4TjVZWDNUODUycDJHTXpfaGp6SWwya2gxWVhJUlk1bWUxTmpjSk5UZm5wME5ZYWc5SkJsM1I2Vmx2c2paS3owWTdPX0pDN0ZXUUtQck11OHFfSVhwd18yakNEM3NBaTBPbmtTRjVNSnNISklHTUE3ZkJLclh4LXQzbUNZOGx3dC1n0gG3AUFVX3lxTE9yaW03aWdDZFBjTUh0YXhVMk5hdy0ybmpGQXZ5UVkwN3N3M0NrQkRTTVVwQkpEY3BBQ3ZxS0c2cmdyMUlNSlZrbmNWUzQzc05SN29ZS2h4dXJuVzdyWVFOcGVmbEFfaWxPNlpTT1JVdDJqdHRkaTE4QTZMZkFqNFl5RURUOHB6SWR5WmFTSldZcWhSa25SSVBjYkJhT09Od2Jvb2gzQzktYjZJWUxObGFoaW1kbjN1cw?oc=5) — *Al Jazeera (Tue, 24 Nov 2026)*
-- **[Hormuz]** [Oil slicks in the Strait of Hormuz are harming the environment](https://news.google.com/rss/articles/CBMiqwFBVV95cUxNY2Y2b3pIYWRFTkMtQ29Lb0wxQ1ZtTUR6ZXBzcVRSQkd6Qm5ZOUdmTy1JNXZsclcyX2FMZlNqdjA3Q3A2eEdlR1FVQnhWSDZOOXRCRVNPZVljOXM4cXBMS1EwMGRhVzFidGpMLTRPUGNNYW56YldWQ2Z6RUdQZjJnS0VzUWg4WFBZeWhoXzZ6dUFMbE5VYTBhbExUUU85THRNNUg1X2lZY2ZiYUk?oc=5) — *NPR (Tue, 24 Nov 2026)*
-- **[Hormuz]** [Oil tanker hits naval mine while attempting to transit Strait of Hormuz, IRGC says - report](https://news.google.com/rss/articles/CBMiakFVX3lxTE5lS203UndXM2Rmd3YtM0NoSjMwQTljUWJwc3JDcmNKRGRSRVJCNnNoaldHcTNRZ1dteC0tY3ZJNXd1ZVMtSjNURnZHUjBMdkt6cnhfMUhwbk1kd1o3MmVGWmF1UEZUWTNGOGc?oc=5) — *The Jerusalem Post (Sat, 28 Nov 2026)*
-- **[Hormuz]** [Three Tankers Hit Within Minutes in Strait of Hormuz](https://news.google.com/rss/articles/CBMilgFBVV95cUxOSmJUcDVLUnFJUDYtTlNnWDZOLUFTLXVnaXd5VFliRUZveGZVNEx3TVlQb1FtUDd4ZTdoY0NtbzE2dzJCbTVOSDUwSTExaW1WR0JiRFQ3XzBaNkp1S3pINHNQNGJiMVNUc1JZcXB3OEtFM1pFVXc1dVNzd3J4NEdIS2Zlbm15VHZvWFJ5cFlQcmZkYzNMZ0E?oc=5) — *The Maritime Executive (Tue, 24 Nov 2026)*
-- **[Houthi / KSA]** [Yemen's Houthis threaten to target Jeddah and other Saudi Red Sea ports](https://news.google.com/rss/articles/CBMiuAFBVV95cUxPbmE5cEFGWGFLVzVEUlVvWlE5NzJaT2p0MTUxclgxejJ2ZHJPbTQ5d1BLNzh6R2tFb251aWQ4dHBUTDRtaTlETkVick9uV1hKVkdZSjNPbFk5M2NBd1oxQXptdzAtLS1zVzlidDBDVXBmWFAyVnRzMGRmZHNGZVk4T3Y1aV9ycGZFcWxGejZ0T29BbG9EUks5QjZ0bzFVRG05YlVQemt4UDdDSEY5cUZrYzNsSU9VMGVX?oc=5) — *Reuters (Wed, 25 Nov 2026)*
+- **[Hormuz]** [Iran Is Hitting Ships and U.S. Drones as Hormuz Fighting Escalates](https://news.google.com/rss/articles/CBMihAFBVV95cUxPcXVMNWtCekJJemlIMGNSbHI3NTE0U2xJcHhJN3VSTW5ybC0wQzE1dERDOXBFOEgwRkRYcDVGR0Z2MWtYODNHR0ZXYmVwTmEyemJMQXhwM2g5UkNHUDJVSWx6RnMyend1bW5kSjhXaWl0MTlmOUZvUER1cFkzclk1WDJMeEM?oc=5) — *The New York Times (Wed, 02 Dec 2026)*
+- **[Hormuz]** [3 tankers hit mines near Strait of Hormuz, Iran says](https://news.google.com/rss/articles/CBMikwFBVV95cUxQVGlfejZ2TkRSbXZiV3JocHlON09LQzIxMFRaWG1WVFdhaTFSZlBManZhQnZwYndMbE5GOEQ2Skdwbjc3dXB3d1ZmRmMycDczc1V3MnpLU0lDYThOX25LeFR5XzEwQ3pyWXpwdlFkdGtQek5McnhwVm9scnUteGlSaE10WkRhR3N1c3pUUGNoVzJLNGfSAZgBQVVfeXFMTkw5N2p2NktoWklGRmRvcDQ1YmNHODNsaHZYZXdfZF95NVh5R1JuYlNrUmlSRHFpQ0pib2JNOGt0SzlKMFRTaU5FT1l2YkwxVk9OV2d0VGVVY0JMdG8zYjdGcmdLbWoyV3p2SC1DU1NaclBPMUxYUlNRTzM0R1NKdDZIUkZDbFZ6NVhFY3UtSHdDMjdZZ0xpYkI?oc=5) — *The Hill (Tue, 01 Dec 2026)*
+- **[Hormuz]** [Iran claims three oil tankers struck mines near Strait of Hormuz](https://news.google.com/rss/articles/CBMipAFBVV95cUxNenFCcHphVG1SRTVTZmkwZXlnSVFWWEh2U2o3NDQ5RjFmVjBRSE0za0hiUlBJakN5aTlzazBMR3UwY2xmSC02RjQwdTdiUTZ1VUFQU0lMYWt6UE1kV3ZlUUNJaFFQek50VUdJV19DNUg3VE5abTBMNTdYSUZYMEI3THE4VFRpbnE5TzNrM1BwcXdYWFc4V2hyNER5YVlFMl8tLWE3StIBqgFBVV95cUxNUHpUc2p0Yi1kNnhjOFRsMTRiTXUxU0xnalBEd2dXN1hMdlFlREV1MjZmSG9oRkhTOHN2N0FCYlVVZmlENi13WXdtNy1lZndNd3F3dEJQQVV6ZWRYU04ya3pJNHlBNjF4aTFRV0F3c0hlQ0d4dGRXNmJ0NDQ1RDVtS2p0SnZxejlMdExLNXk3RTNIdy1LTmlXOXhtejFHTzhxbElHQmctLUhSUQ?oc=5) — *upi (Tue, 01 Dec 2026)*
+- **[Hormuz]** [Iran says 3 oil tankers exploded in Strait of Hormuz after striking naval mines](https://news.google.com/rss/articles/CBMiwgFBVV95cUxNQ1B1Mzl4T2syZGF1b0dRT25QNE5HOWJrUVpvYkxpRnVOa3IwX1FzcVJnQzBVX3hPQlpCbTRlVlJSWjJHY3VPelBmRlRoT2tlWFk0X0hSc0tOR3lRdzgyVGRQVEkteTd4VTlPa2lNbVZFZndzMXJ3YzFuRzQ5N1J0RWZLSzRBeGZiZU1qcFRzYkNuM1ItaG1iSVFzcExZYVRGOFVLMEhISnR4cmduNTBGZE9SRlV4UG01cTNLS2hoeTZXdw?oc=5) — *Anadolu Ajansı (Fri, 04 Dec 2026)*
 - **[Houthi / KSA]** [Saudi-led coalition strikes Houthi targets as the Iran-backed group vows to hit key ports](https://news.google.com/rss/articles/CBMihAFBVV95cUxQeE9ETXhlQk53OWQ4ZUw1MmN1V3A4TGdraDBQZHlPcEZlQVFVcm05dFhfZFJ2eTZTWnJTa3plcGRBYkdTSm52WDRWVko3NDNLVEI5SFZ0ZElCeS1iLWpWRkNWeVNRckhtTDRDZlBtMnM3UmNibmNNSzhvSkJ6dHR1eFRyd3LSAYoBQVVfeXFMT0ZRdW5hU0dRdHJsWHNaN1FkOWY2UnY5akR6dW1mWFlYaUllNGF6VVNLdzIwaXhrRE1KZXBFNWJCUUdfWTZfQ3NXbmtaVFloMm8zeDdval9GY2ZIM3JqMDM3M0F4S3dsZ1h2WWJfVzMwdGo0NWdmT1R4NXltTTZYdGp4U216TEtqSW13?oc=5) — *CNBC (Sun, 29 Nov 2026)*
-- **[Houthi / KSA]** [Houthis target Saudi Arabia’s Red Sea ports as strikes escalate](https://news.google.com/rss/articles/CBMipwFBVV95cUxOdGxhOFVRbGV4VWljWVZrRGUzSlRFN2dkQVc3dkVHWHZQdUlOYmVpbEpKdVdtYkdXRFVQVG11QlJleUZOeXZyVUdCRVg0UWw1YmVNUS02WlREdUJnVnBnRlF2TUJJM2hrUlNUSHUxRmF0YzRqM2QtR01kUUhvSHZHX25XeWRNZjdrMFF0VkRlVnMxbjNQOU1YcTl0cjJCNlZueGlOeXZIONIBrAFBVV95cUxPdEhLc01XWU5iX2xIa2VMdlBiZG1icV9TR1JsTGJJTl85Vkg2N25sY2JQYTJpb0tqYnhVRENFSUN5NkQxM3NBbG45WUQwdzk5UFB1LUFLRGUyeEExUkxlcW9UdUVBU2pteWVwdV9LMDhxbWZsb2lEVExfS0JmU0s5MVVrMVFaSHpoVnpSQTlTN0lSeEROZzFQMl9DemV6MFgxRkp0V1M2M0NoQm5J?oc=5) — *Al Jazeera (Wed, 25 Nov 2026)*
-- **[Houthi / KSA]** [Houthis Launch Retaliatory Attacks on Two Saudi Ports on Red Sea](https://news.google.com/rss/articles/CBMitgFBVV95cUxOR1VYSkV6czVycUFWd0t1bDdZMWhuY05hV3RuYjhjVnhrSXZfdXBfd1VDRjZzaFJOYnlGNDhiWDhIeTBIQV9oMGZOaTJQNmlMdll1a285bDkyYmgyVEVvTkVfcG5XNEV2Nzg5d19VbzBlTmxBeE1YeWgzd0ZwWHR3REYwTzBXS1dyc3l6R3FGUVdxU29objAwM1o3Zl9MdjJBRzN5Y3BBMjVrR0o1TkswQXRxMjkydw?oc=5) — *Bloomberg.com (Wed, 25 Nov 2026)*
+- **[Houthi / KSA]** [Pakistan sends troops to Saudi Arabia as Yemen's Houthis threaten Red Sea ports](https://news.google.com/rss/articles/CBMizgFBVV95cUxOeFVuenhBQlQzZUNjanBHN1A4eElOakl4VWVCbnpHNjFpMkl1OUczU01FdkdYN1lxbllaQ0xTMTdYTDE0akVDRlI5Qjhac0lwdDJKdzF0WGdKaW1iREoxOExta19RVWhyNU9Hd2hKVEZvWmpfcU5GMVRSQnAtVWZrQ3ZqQkRKamxadk05YmdkazhGRGJBa28xYkNydVVQSzJ6dGpqUU5UOWk1WTROU3VpT2FXVDA5TmlHUHEyaE9JLUJxZzBsSG5HeDFlVFI5dw?oc=5) — *France 24 (Sun, 29 Nov 2026)*
+- **[Houthi / KSA]** [Four vessels hit in Hormuz as Houthis threaten Saudi ports](https://news.google.com/rss/articles/CBMiowFBVV95cUxNZlhya3FNcTZZRk9DdkJ0QzJ1M3RZTGRKNlJzSzNDMW45M1pkaElOQVBhS2w0cExEQl8wRHIyZkx0cF9WTGVuYlg4MWJrQm5pYnBNdEZlLUJRdmpYbmhUY3p6eXlvemNPdjhvYUVxbFY1enFwMloyTkFFR0h6a0FPLUtqSmFfOFR5UXhienhjaWE2NEZKb3cwUW9jV1VVcFZsT0h3?oc=5) — *Seatrade Maritime News (Mon, 30 Nov 2026)*
+- **[Houthi / KSA]** [Saudi Red Sea port calls plunge as Houthi threat drives shipping dark](https://news.google.com/rss/articles/CBMijAFBVV95cUxNX1pUSzNpM1Ftckc3dHd3emhBWUtReTRKdERCNDlzeHRhZDdvdUhVYVRjYkJ5QWF0LXlxSkRMdmdBTDVXMW1oVlpkYWQ5UV9CNWFmUXpKcjlkeUJBbGRWNHhzcmVESkxObkVfRGFjb0ladmI5MUNQeW5VbXRxbjR2akVfZmx4X1VGQ2NxUA?oc=5) — *Kuehne+Nagel (Mon, 30 Nov 2026)*

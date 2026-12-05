@@ -1,106 +1,88 @@
 {
-  "generated_at_utc": "2026-12-01 09:17 UTC",
+  "generated_at_utc": "2026-12-05 03:12 UTC",
   "prices": {
-    "brent_prompt": 95.82,
-    "brent_prompt_label": "Jan '27",
-    "brent_active": 91.36,
-    "brent_active_label": "Feb '27",
-    "brent_continuous": 89.06,
-    "wti_prompt": 83.38,
+    "brent_prompt": 91.63,
+    "brent_prompt_label": "Feb '27",
+    "brent_active": 88.79,
+    "brent_active_label": "Mar '27",
+    "brent_continuous": 91.63,
+    "wti_prompt": 83.07,
     "wti_prompt_label": "Jan '27",
-    "brent_wti_spread": 7.98,
-    "brent_m1_m2": 4.46,
-    "brent_m2_m3": 2.3,
-    "wti_m1_m2": 0.97,
-    "brent_1w_pct": -2.56,
-    "brent_1m_pct": -24.29,
-    "brent_1y_pct": 39.7,
-    "wti_1w_pct": 1.58,
-    "wti_1m_pct": -19.95,
-    "wti_1y_pct": 38.73,
+    "brent_wti_spread": 5.72,
+    "brent_m1_m2": 2.84,
+    "brent_m2_m3": 2.26,
+    "wti_m1_m2": 1.12,
+    "brent_1w_pct": -3.99,
+    "brent_1m_pct": -3.16,
+    "brent_1y_pct": 47.93,
+    "wti_1w_pct": -0.01,
+    "wti_1m_pct": -5.73,
+    "wti_1y_pct": 42.61,
     "brent_curve": [
-      {
-        "symbol": "BZF27.NYM",
-        "label": "Jan '27",
-        "price": 95.82
-      },
       {
         "symbol": "BZG27.NYM",
         "label": "Feb '27",
-        "price": 91.36
+        "price": 91.63
       },
       {
         "symbol": "BZH27.NYM",
         "label": "Mar '27",
-        "price": 89.06
+        "price": 88.79
       },
       {
         "symbol": "BZJ27.NYM",
         "label": "Apr '27",
-        "price": 87.15
+        "price": 86.53
       },
       {
         "symbol": "BZK27.NYM",
         "label": "May '27",
-        "price": 85.9
+        "price": 84.8
       },
       {
         "symbol": "BZM27.NYM",
         "label": "Jun '27",
-        "price": 84.39
+        "price": 83.35
+      },
+      {
+        "symbol": "BZN27.NYM",
+        "label": "Jul '27",
+        "price": 82.04
       }
     ],
     "wti_curve": [
       {
         "symbol": "CLF27.NYM",
         "label": "Jan '27",
-        "price": 83.38
+        "price": 83.07
       },
       {
         "symbol": "CLG27.NYM",
         "label": "Feb '27",
-        "price": 82.41
+        "price": 81.95
       },
       {
         "symbol": "CLH27.NYM",
         "label": "Mar '27",
-        "price": 81.4
+        "price": 80.81
       },
       {
         "symbol": "CLJ27.NYM",
         "label": "Apr '27",
-        "price": 80.37
+        "price": 79.62
       },
       {
         "symbol": "CLK27.NYM",
         "label": "May '27",
-        "price": 79.35
+        "price": 78.46
       },
       {
         "symbol": "CLM27.NYM",
         "label": "Jun '27",
-        "price": 78.22
+        "price": 77.35
       }
     ],
     "daily_history": [
-      {
-        "date": "2026-03-17",
-        "brent": 103.42,
-        "wti": 96.21,
-        "spread": 7.21
-      },
-      {
-        "date": "2026-03-18",
-        "brent": 107.38,
-        "wti": 96.32,
-        "spread": 11.06
-      },
-      {
-        "date": "2026-03-19",
-        "brent": 108.65,
-        "wti": 96.14,
-        "spread": 12.51
-      },
       {
         "date": "2026-03-20",
         "brent": 112.19,
@@ -1159,29 +1141,43 @@
       },
       {
         "date": "2026-12-01",
-        "brent": 89.06,
-        "wti": 83.35,
-        "spread": 5.71
+        "brent": 94.79,
+        "wti": 86.41,
+        "spread": 8.38
+      },
+      {
+        "date": "2026-12-02",
+        "brent": 95.33,
+        "wti": 86.99,
+        "spread": 8.34
+      },
+      {
+        "date": "2026-12-03",
+        "brent": 92.94,
+        "wti": 84.36,
+        "spread": 8.58
+      },
+      {
+        "date": "2026-12-04",
+        "brent": 91.63,
+        "wti": 83.07,
+        "spread": 8.56
       }
     ]
   },
   "eia": {
     "spr": {
       "code": "WCSSTUS1",
-      "release_date": "11/25/2026",
-      "next_release": "12/2/2026",
+      "release_date": "12/2/2026",
+      "next_release": "12/9/2026",
       "latest": {
-        "date": "2026-11-20",
-        "value": 273.47
+        "date": "2026-11-27",
+        "value": 270.46
       },
-      "wow_change": -2.89,
-      "yoy_change": -137.95,
-      "yoy_pct": -33.5,
+      "wow_change": -3.01,
+      "yoy_change": -141.21,
+      "yoy_pct": -34.3,
       "history": [
-        {
-          "date": "2024-11-29",
-          "value": 391.81
-        },
         {
           "date": "2024-12-06",
           "value": 392.53
@@ -1593,25 +1589,25 @@
         {
           "date": "2026-11-20",
           "value": 273.47
+        },
+        {
+          "date": "2026-11-27",
+          "value": 270.46
         }
       ]
     },
     "commercial_crude": {
       "code": "WCESTUS1",
-      "release_date": "11/25/2026",
-      "next_release": "12/2/2026",
+      "release_date": "12/2/2026",
+      "next_release": "12/9/2026",
       "latest": {
-        "date": "2026-11-20",
-        "value": 418.91
+        "date": "2026-11-27",
+        "value": 422.19
       },
-      "wow_change": 1.11,
-      "yoy_change": -8.02,
-      "yoy_pct": -1.9,
+      "wow_change": 3.28,
+      "yoy_change": -5.31,
+      "yoy_pct": -1.2,
       "history": [
-        {
-          "date": "2024-11-29",
-          "value": 423.38
-        },
         {
           "date": "2024-12-06",
           "value": 421.95
@@ -2023,25 +2019,25 @@
         {
           "date": "2026-11-20",
           "value": 418.91
+        },
+        {
+          "date": "2026-11-27",
+          "value": 422.19
         }
       ]
     },
     "distillates": {
       "code": "WDISTUS1",
-      "release_date": "11/25/2026",
-      "next_release": "12/2/2026",
+      "release_date": "12/2/2026",
+      "next_release": "12/9/2026",
       "latest": {
-        "date": "2026-11-20",
-        "value": 105.62
+        "date": "2026-11-27",
+        "value": 106.81
       },
-      "wow_change": 0.72,
-      "yoy_change": -6.61,
-      "yoy_pct": -5.9,
+      "wow_change": 1.19,
+      "yoy_change": -7.48,
+      "yoy_pct": -6.5,
       "history": [
-        {
-          "date": "2024-11-29",
-          "value": 118.1
-        },
         {
           "date": "2024-12-06",
           "value": 121.34
@@ -2453,25 +2449,25 @@
         {
           "date": "2026-11-20",
           "value": 105.62
+        },
+        {
+          "date": "2026-11-27",
+          "value": 106.81
         }
       ]
     },
     "jet_fuel": {
       "code": "WKJSTUS1",
-      "release_date": "11/25/2026",
-      "next_release": "12/2/2026",
+      "release_date": "12/2/2026",
+      "next_release": "12/9/2026",
       "latest": {
-        "date": "2026-11-20",
-        "value": 43.2
+        "date": "2026-11-27",
+        "value": 45.43
       },
-      "wow_change": -0.94,
-      "yoy_change": -0.13,
-      "yoy_pct": -0.3,
+      "wow_change": 2.23,
+      "yoy_change": 1.48,
+      "yoy_pct": 3.4,
       "history": [
-        {
-          "date": "2024-11-29",
-          "value": 41.66
-        },
         {
           "date": "2024-12-06",
           "value": 41.91
@@ -2883,25 +2879,25 @@
         {
           "date": "2026-11-20",
           "value": 43.2
+        },
+        {
+          "date": "2026-11-27",
+          "value": 45.43
         }
       ]
     },
     "crude_exports": {
       "code": "WCREXUS2",
-      "release_date": "11/25/2026",
-      "next_release": "12/2/2026",
+      "release_date": "12/2/2026",
+      "next_release": "12/9/2026",
       "latest": {
-        "date": "2026-11-20",
-        "value": 3.27
+        "date": "2026-11-27",
+        "value": 3.72
       },
-      "wow_change": -1.22,
-      "yoy_change": -0.33,
-      "yoy_pct": -9.2,
+      "wow_change": 0.45,
+      "yoy_change": 0.11,
+      "yoy_pct": 3.0,
       "history": [
-        {
-          "date": "2024-11-29",
-          "value": 4.24
-        },
         {
           "date": "2024-12-06",
           "value": 3.1
@@ -3313,20 +3309,24 @@
         {
           "date": "2026-11-20",
           "value": 3.27
+        },
+        {
+          "date": "2026-11-27",
+          "value": 3.72
         }
       ]
     }
   },
   "cftc": {
     "latest": {
-      "date": "2026-11-24",
-      "open_interest": 1823549,
-      "mm_long": 147143,
-      "mm_short": 135229,
-      "mm_net": 11914
+      "date": "2026-12-01",
+      "open_interest": 1850112,
+      "mm_long": 143915,
+      "mm_short": 131953,
+      "mm_net": 11962
     },
-    "wow_net_change": -3900,
-    "ytd_percentile": 2.1,
+    "wow_net_change": 48,
+    "ytd_percentile": 4.2,
     "ytd_high": 111731,
     "ytd_low": 11914,
     "history": [
@@ -3658,54 +3658,54 @@
         "mm_long": 147143,
         "mm_short": 135229,
         "mm_net": 11914
+      },
+      {
+        "date": "2026-12-01",
+        "open_interest": 1850112,
+        "mm_long": 143915,
+        "mm_short": 131953,
+        "mm_net": 11962
       }
     ]
   },
   "geopolitics": {
     "hormuz": {
       "is_open": false,
-      "days_closed": 275,
-      "latest_transits": 1,
+      "days_closed": 279,
+      "latest_transits": 3,
       "normal_transits": 85,
-      "summary_text": "Is the Strait of Hormuz open? Effectively no, it is closed to commercial shipping as of 1 December 2026. 1 ship transited on November 22 vs ~85/day normal. Brent $91.50. The page refreshes every 5 minutes and the Brent price updates every 10.",
+      "summary_text": "Is the Strait of Hormuz open? Effectively no, it is closed to commercial shipping as of 5 December 2026. 3 ships transited on November 29 vs ~85/day normal. Brent $91.44. The page refreshes every 5 minutes and the Brent price updates every 10.",
       "source": "https://straits.live/",
-      "latest_transit_date": "November 22"
+      "latest_transit_date": "November 29"
     },
     "headlines": [
       {
         "tag": "Hormuz",
-        "title": "Hormuz oil traffic is down 40 percent: Are Iran\u2019s tanker attacks working?",
-        "source": "Al Jazeera",
-        "pub_date": "Tue, 24 Nov 2026",
-        "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQeWtaYWl0aXk3bE1SVS1CWDdMUy1NSmNQTUxHbTFRbFlFemVOS0FkZDE4TjVZWDNUODUycDJHTXpfaGp6SWwya2gxWVhJUlk1bWUxTmpjSk5UZm5wME5ZYWc5SkJsM1I2Vmx2c2paS3owWTdPX0pDN0ZXUUtQck11OHFfSVhwd18yakNEM3NBaTBPbmtTRjVNSnNISklHTUE3ZkJLclh4LXQzbUNZOGx3dC1n0gG3AUFVX3lxTE9yaW03aWdDZFBjTUh0YXhVMk5hdy0ybmpGQXZ5UVkwN3N3M0NrQkRTTVVwQkpEY3BBQ3ZxS0c2cmdyMUlNSlZrbmNWUzQzc05SN29ZS2h4dXJuVzdyWVFOcGVmbEFfaWxPNlpTT1JVdDJqdHRkaTE4QTZMZkFqNFl5RURUOHB6SWR5WmFTSldZcWhSa25SSVBjYkJhT09Od2Jvb2gzQzktYjZJWUxObGFoaW1kbjN1cw?oc=5"
+        "title": "Iran Is Hitting Ships and U.S. Drones as Hormuz Fighting Escalates",
+        "source": "The New York Times",
+        "pub_date": "Wed, 02 Dec 2026",
+        "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPcXVMNWtCekJJemlIMGNSbHI3NTE0U2xJcHhJN3VSTW5ybC0wQzE1dERDOXBFOEgwRkRYcDVGR0Z2MWtYODNHR0ZXYmVwTmEyemJMQXhwM2g5UkNHUDJVSWx6RnMyend1bW5kSjhXaWl0MTlmOUZvUER1cFkzclk1WDJMeEM?oc=5"
       },
       {
         "tag": "Hormuz",
-        "title": "Oil slicks in the Strait of Hormuz are harming the environment",
-        "source": "NPR",
-        "pub_date": "Tue, 24 Nov 2026",
-        "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNY2Y2b3pIYWRFTkMtQ29Lb0wxQ1ZtTUR6ZXBzcVRSQkd6Qm5ZOUdmTy1JNXZsclcyX2FMZlNqdjA3Q3A2eEdlR1FVQnhWSDZOOXRCRVNPZVljOXM4cXBMS1EwMGRhVzFidGpMLTRPUGNNYW56YldWQ2Z6RUdQZjJnS0VzUWg4WFBZeWhoXzZ6dUFMbE5VYTBhbExUUU85THRNNUg1X2lZY2ZiYUk?oc=5"
+        "title": "3 tankers hit mines near Strait of Hormuz, Iran says",
+        "source": "The Hill",
+        "pub_date": "Tue, 01 Dec 2026",
+        "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQVGlfejZ2TkRSbXZiV3JocHlON09LQzIxMFRaWG1WVFdhaTFSZlBManZhQnZwYndMbE5GOEQ2Skdwbjc3dXB3d1ZmRmMycDczc1V3MnpLU0lDYThOX25LeFR5XzEwQ3pyWXpwdlFkdGtQek5McnhwVm9scnUteGlSaE10WkRhR3N1c3pUUGNoVzJLNGfSAZgBQVVfeXFMTkw5N2p2NktoWklGRmRvcDQ1YmNHODNsaHZYZXdfZF95NVh5R1JuYlNrUmlSRHFpQ0pib2JNOGt0SzlKMFRTaU5FT1l2YkwxVk9OV2d0VGVVY0JMdG8zYjdGcmdLbWoyV3p2SC1DU1NaclBPMUxYUlNRTzM0R1NKdDZIUkZDbFZ6NVhFY3UtSHdDMjdZZ0xpYkI?oc=5"
       },
       {
         "tag": "Hormuz",
-        "title": "Oil tanker hits naval mine while attempting to transit Strait of Hormuz, IRGC says - report",
-        "source": "The Jerusalem Post",
-        "pub_date": "Sat, 28 Nov 2026",
-        "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5lS203UndXM2Rmd3YtM0NoSjMwQTljUWJwc3JDcmNKRGRSRVJCNnNoaldHcTNRZ1dteC0tY3ZJNXd1ZVMtSjNURnZHUjBMdkt6cnhfMUhwbk1kd1o3MmVGWmF1UEZUWTNGOGc?oc=5"
+        "title": "Iran claims three oil tankers struck mines near Strait of Hormuz",
+        "source": "upi",
+        "pub_date": "Tue, 01 Dec 2026",
+        "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNenFCcHphVG1SRTVTZmkwZXlnSVFWWEh2U2o3NDQ5RjFmVjBRSE0za0hiUlBJakN5aTlzazBMR3UwY2xmSC02RjQwdTdiUTZ1VUFQU0lMYWt6UE1kV3ZlUUNJaFFQek50VUdJV19DNUg3VE5abTBMNTdYSUZYMEI3THE4VFRpbnE5TzNrM1BwcXdYWFc4V2hyNER5YVlFMl8tLWE3StIBqgFBVV95cUxNUHpUc2p0Yi1kNnhjOFRsMTRiTXUxU0xnalBEd2dXN1hMdlFlREV1MjZmSG9oRkhTOHN2N0FCYlVVZmlENi13WXdtNy1lZndNd3F3dEJQQVV6ZWRYU04ya3pJNHlBNjF4aTFRV0F3c0hlQ0d4dGRXNmJ0NDQ1RDVtS2p0SnZxejlMdExLNXk3RTNIdy1LTmlXOXhtejFHTzhxbElHQmctLUhSUQ?oc=5"
       },
       {
         "tag": "Hormuz",
-        "title": "Three Tankers Hit Within Minutes in Strait of Hormuz",
-        "source": "The Maritime Executive",
-        "pub_date": "Tue, 24 Nov 2026",
-        "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOSmJUcDVLUnFJUDYtTlNnWDZOLUFTLXVnaXd5VFliRUZveGZVNEx3TVlQb1FtUDd4ZTdoY0NtbzE2dzJCbTVOSDUwSTExaW1WR0JiRFQ3XzBaNkp1S3pINHNQNGJiMVNUc1JZcXB3OEtFM1pFVXc1dVNzd3J4NEdIS2Zlbm15VHZvWFJ5cFlQcmZkYzNMZ0E?oc=5"
-      },
-      {
-        "tag": "Houthi / KSA",
-        "title": "Yemen's Houthis threaten to target Jeddah and other Saudi Red Sea ports",
-        "source": "Reuters",
-        "pub_date": "Wed, 25 Nov 2026",
-        "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPbmE5cEFGWGFLVzVEUlVvWlE5NzJaT2p0MTUxclgxejJ2ZHJPbTQ5d1BLNzh6R2tFb251aWQ4dHBUTDRtaTlETkVick9uV1hKVkdZSjNPbFk5M2NBd1oxQXptdzAtLS1zVzlidDBDVXBmWFAyVnRzMGRmZHNGZVk4T3Y1aV9ycGZFcWxGejZ0T29BbG9EUks5QjZ0bzFVRG05YlVQemt4UDdDSEY5cUZrYzNsSU9VMGVX?oc=5"
+        "title": "Iran says 3 oil tankers exploded in Strait of Hormuz after striking naval mines",
+        "source": "Anadolu Ajans\u0131",
+        "pub_date": "Fri, 04 Dec 2026",
+        "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNQ1B1Mzl4T2syZGF1b0dRT25QNE5HOWJrUVpvYkxpRnVOa3IwX1FzcVJnQzBVX3hPQlpCbTRlVlJSWjJHY3VPelBmRlRoT2tlWFk0X0hSc0tOR3lRdzgyVGRQVEkteTd4VTlPa2lNbVZFZndzMXJ3YzFuRzQ5N1J0RWZLSzRBeGZiZU1qcFRzYkNuM1ItaG1iSVFzcExZYVRGOFVLMEhISnR4cmduNTBGZE9SRlV4UG01cTNLS2hoeTZXdw?oc=5"
       },
       {
         "tag": "Houthi / KSA",
@@ -3716,45 +3716,52 @@
       },
       {
         "tag": "Houthi / KSA",
-        "title": "Houthis target Saudi Arabia\u2019s Red Sea ports as strikes escalate",
-        "source": "Al Jazeera",
-        "pub_date": "Wed, 25 Nov 2026",
-        "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOdGxhOFVRbGV4VWljWVZrRGUzSlRFN2dkQVc3dkVHWHZQdUlOYmVpbEpKdVdtYkdXRFVQVG11QlJleUZOeXZyVUdCRVg0UWw1YmVNUS02WlREdUJnVnBnRlF2TUJJM2hrUlNUSHUxRmF0YzRqM2QtR01kUUhvSHZHX25XeWRNZjdrMFF0VkRlVnMxbjNQOU1YcTl0cjJCNlZueGlOeXZIONIBrAFBVV95cUxPdEhLc01XWU5iX2xIa2VMdlBiZG1icV9TR1JsTGJJTl85Vkg2N25sY2JQYTJpb0tqYnhVRENFSUN5NkQxM3NBbG45WUQwdzk5UFB1LUFLRGUyeEExUkxlcW9UdUVBU2pteWVwdV9LMDhxbWZsb2lEVExfS0JmU0s5MVVrMVFaSHpoVnpSQTlTN0lSeEROZzFQMl9DemV6MFgxRkp0V1M2M0NoQm5J?oc=5"
+        "title": "Pakistan sends troops to Saudi Arabia as Yemen's Houthis threaten Red Sea ports",
+        "source": "France 24",
+        "pub_date": "Sun, 29 Nov 2026",
+        "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOeFVuenhBQlQzZUNjanBHN1A4eElOakl4VWVCbnpHNjFpMkl1OUczU01FdkdYN1lxbllaQ0xTMTdYTDE0akVDRlI5Qjhac0lwdDJKdzF0WGdKaW1iREoxOExta19RVWhyNU9Hd2hKVEZvWmpfcU5GMVRSQnAtVWZrQ3ZqQkRKamxadk05YmdkazhGRGJBa28xYkNydVVQSzJ6dGpqUU5UOWk1WTROU3VpT2FXVDA5TmlHUHEyaE9JLUJxZzBsSG5HeDFlVFI5dw?oc=5"
       },
       {
         "tag": "Houthi / KSA",
-        "title": "Houthis Launch Retaliatory Attacks on Two Saudi Ports on Red Sea",
-        "source": "Bloomberg.com",
-        "pub_date": "Wed, 25 Nov 2026",
-        "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOR1VYSkV6czVycUFWd0t1bDdZMWhuY05hV3RuYjhjVnhrSXZfdXBfd1VDRjZzaFJOYnlGNDhiWDhIeTBIQV9oMGZOaTJQNmlMdll1a285bDkyYmgyVEVvTkVfcG5XNEV2Nzg5d19VbzBlTmxBeE1YeWgzd0ZwWHR3REYwTzBXS1dyc3l6R3FGUVdxU29objAwM1o3Zl9MdjJBRzN5Y3BBMjVrR0o1TkswQXRxMjkydw?oc=5"
+        "title": "Four vessels hit in Hormuz as Houthis threaten Saudi ports",
+        "source": "Seatrade Maritime News",
+        "pub_date": "Mon, 30 Nov 2026",
+        "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNZlhya3FNcTZZRk9DdkJ0QzJ1M3RZTGRKNlJzSzNDMW45M1pkaElOQVBhS2w0cExEQl8wRHIyZkx0cF9WTGVuYlg4MWJrQm5pYnBNdEZlLUJRdmpYbmhUY3p6eXlvemNPdjhvYUVxbFY1enFwMloyTkFFR0h6a0FPLUtqSmFfOFR5UXhienhjaWE2NEZKb3cwUW9jV1VVcFZsT0h3?oc=5"
+      },
+      {
+        "tag": "Houthi / KSA",
+        "title": "Saudi Red Sea port calls plunge as Houthi threat drives shipping dark",
+        "source": "Kuehne+Nagel",
+        "pub_date": "Mon, 30 Nov 2026",
+        "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNX1pUSzNpM1Ftckc3dHd3emhBWUtReTRKdERCNDlzeHRhZDdvdUhVYVRjYkJ5QWF0LXlxSkRMdmdBTDVXMW1oVlpkYWQ5UV9CNWFmUXpKcjlkeUJBbGRWNHhzcmVESkxObkVfRGFjb0ladmI5MUNQeW5VbXRxbjR2akVfZmx4X1VGQ2NxUA?oc=5"
       },
       {
         "tag": "OPEC+ / Balance",
         "title": "OPEC+ fails to make progress on key 2027 decisions as rifts emerge",
         "source": "Reuters",
-        "pub_date": "Sun, 29 Nov 2026",
+        "pub_date": "Mon, 30 Nov 2026",
         "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNLVd0djVRVUhUenVMUUhzbUtiV1JDbEozenJyMTNwUHRuMFdQdi16bGVrT0Y4SFN2UmFIcG1YSC0tYWRTVWdKLThRUUY3dGFHano0XzlLeUNmelIxS0pGR0xHdVpKVXIwTVNPdTByQ3M5MjFGMDV2VngySXJzM3ZoTG1tOWFaeDdyRTJJcUtHMUxHNFNvcVhqa2hxZHZtaUNsZWRRcFRlbTlMVVgtUEQ5Sm9xRHpCYl92Ync?oc=5"
       },
       {
         "tag": "OPEC+ / Balance",
         "title": "Global Oil Demand to Rise More Slowly as Prices Rally, IEA Says",
         "source": "EnergyNow.com",
-        "pub_date": "Thu, 26 Nov 2026",
+        "pub_date": "Thu, 03 Dec 2026",
         "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNSVZ5cG5YcGd5S2x6bmozSEtSNWFVV21TSGlJZlBodTVHQmE5dHZaTEhWem9zZ2V4ZnpfQU00dFVnTm4zbG03SlFfYjd0NW9LYUoyUEFHRnVkd254LWNnYjFUM09KR0t0a1R6UzBGTHlncnlYTFJ1OWJyd0dEZHVUUWg3ZUhPQjRjZjNVeFFRWkdUYl9uVHN3Wg?oc=5"
       }
     ]
   },
   "scorecard": {
-    "composite_score": 71,
+    "composite_score": 78,
     "rating": "Strongly Bullish",
     "verdict": "Strongly Bullish \u00b7 Acute Supply-Shock Risk (Glut Premature)",
-    "bull_points": 81,
-    "bear_points": 10,
+    "bull_points": 80,
+    "bear_points": 2,
     "wow_score_delta": null,
     "signals": [
       {
         "pillar": "Physical Curve (Brent M1\u2013M2)",
-        "reading": "+$4.46/bbl backwardation",
+        "reading": "+$2.84/bbl backwardation",
         "stance": "Strongly Bullish (Tight)",
         "score": 25,
         "max_weight": 25,
@@ -3763,7 +3770,7 @@
       },
       {
         "pillar": "Strait of Hormuz Chokepoint",
-        "reading": "Day 275 (1 vs ~85/d)",
+        "reading": "Day 279 (3 vs ~85/d)",
         "stance": "Strongly Bullish (Chokepoint)",
         "score": 25,
         "max_weight": 25,
@@ -3772,7 +3779,7 @@
       },
       {
         "pillar": "U.S. SPR Cushion",
-        "reading": "273.5M bbl (-2.89M WoW)",
+        "reading": "270.5M bbl (-3.01M WoW)",
         "stance": "Strongly Bullish (No Cushion)",
         "score": 20,
         "max_weight": 20,
@@ -3781,16 +3788,16 @@
       },
       {
         "pillar": "Commercial & Distillate Stocks",
-        "reading": "Crude +1.11M WoW \u00b7 Dist YoY -5.9%",
-        "stance": "Bullish (Draws / Tight Products)",
-        "score": 1,
+        "reading": "Crude +3.28M WoW \u00b7 Dist YoY -6.5%",
+        "stance": "Bearish (Stocks Building)",
+        "score": -2,
         "max_weight": 10,
-        "tone": "bull",
+        "tone": "bear",
         "note": "Tracks whether surplus is actually landing in U.S. tanks."
       },
       {
         "pillar": "CFTC WTI Positioning",
-        "reading": "11,914 net long (2nd pct YTD)",
+        "reading": "11,962 net long (4th pct YTD)",
         "stance": "Bullish (Washed Out)",
         "score": 10,
         "max_weight": 10,
@@ -3799,33 +3806,33 @@
       },
       {
         "pillar": "30-Day Price Momentum",
-        "reading": "Brent -24.3% (30d)",
-        "stance": "Bearish (Paper Sell-off)",
-        "score": -10,
+        "reading": "Brent -3.2% (30d)",
+        "stance": "Neutral (Range-Bound)",
+        "score": 0,
         "max_weight": 10,
-        "tone": "bear",
-        "note": "Market aggressively pricing forward surplus / ceasefire."
+        "tone": "neutral",
+        "note": "Consolidating without directional breakout."
       }
     ]
   },
   "summary": {
-    "headline": "Composite Score: +71/100 (Strongly Bullish). Physical indicators (81 bull pts) outweigh paper/momentum drag (10 bear pts).",
+    "headline": "Composite Score: +78/100 (Strongly Bullish). Physical indicators (80 bull pts) outweigh paper/momentum drag (2 bear pts).",
     "bullets": [
       {
         "topic": "Prices & Curve",
-        "text": "Prompt Brent sits at $95.82/bbl (Jan '27, active Feb '27 $91.36) and WTI at $83.38/bbl (Brent\u2013WTI spread $7.98). Despite a -24.3% 30-day pullback in continuous futures, Brent's M1\u2013M2 spread of +4.46/bbl signals steep backwardation (tight near-term physical barrels)."
+        "text": "Prompt Brent sits at $91.63/bbl (Feb '27, active Mar '27 $88.79) and WTI at $83.07/bbl (Brent\u2013WTI spread $5.72). Despite a -3.2% 30-day pullback in continuous futures, Brent's M1\u2013M2 spread of +2.84/bbl signals steep backwardation (tight near-term physical barrels)."
       },
       {
         "topic": "SPR & Buffers",
-        "text": "U.S. SPR fell -2.89M bbl WoW to 273.5M bbl (-33.5% YoY), leaving virtually no emergency cushion. Commercial crude moved +1.11M to 418.9M bbl, while distillates sit at 105.6M (-5.9% YoY), jet fuel at 43.2M, and U.S. crude exports at 3.27 mb/d."
+        "text": "U.S. SPR fell -3.01M bbl WoW to 270.5M bbl (-34.3% YoY), leaving virtually no emergency cushion. Commercial crude moved +3.28M to 422.2M bbl, while distillates sit at 106.8M (-6.5% YoY), jet fuel at 45.4M, and U.S. crude exports at 3.72 mb/d."
       },
       {
         "topic": "Speculative Positioning",
-        "text": "CFTC Managed Money WTI net longs stand at 11,914 contracts (-3,900 WoW; 2nd percentile YTD as of 2026-11-24). Positioning is heavily washed out, creating asymmetric upside squeeze risk on any fresh supply disruption."
+        "text": "CFTC Managed Money WTI net longs stand at 11,962 contracts (+48 WoW; 4th percentile YTD as of 2026-12-01). Positioning is heavily washed out, creating asymmetric upside squeeze risk on any fresh supply disruption."
       },
       {
         "topic": "Chokepoints & Geopolitics",
-        "text": "Strait of Hormuz remains closed (Day 275, 1 transit vs ~85/d normal). Red Sea / KSA watch: \"Yemen's Houthis threaten to target Jeddah and other Saudi Red Sea ports.\" Supply/OPEC+ watch: \"OPEC+ fails to make progress on key 2027 decisions as rifts emerge.\""
+        "text": "Strait of Hormuz remains closed (Day 279, 3 transit vs ~85/d normal). Red Sea / KSA watch: \"Saudi-led coalition strikes Houthi targets as the Iran-backed group vows to hit key ports.\" Supply/OPEC+ watch: \"OPEC+ fails to make progress on key 2027 decisions as rifts emerge.\""
       }
     ]
   }
