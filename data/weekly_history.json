@@ -17,5 +17,24 @@
     "cftc_mm_net": 11962,
     "hormuz_days_closed": 279,
     "verdict": "Strongly Bullish \u00b7 Acute Supply-Shock Risk (Glut Premature)"
+  },
+  {
+    "week": "2026-W50",
+    "run_date": "2026-12-12",
+    "composite_score": 59,
+    "rating": "Strongly Bullish",
+    "brent_prompt": 84.77,
+    "brent_active": 84.77,
+    "wti_prompt": 77.2,
+    "brent_wti_spread": 7.57,
+    "brent_m1_m2": 1.73,
+    "spr_mb": 267.07,
+    "comm_crude_mb": 424.56,
+    "distillates_mb": 112.7,
+    "jet_fuel_mb": 43.62,
+    "crude_exports_mbd": 3.54,
+    "cftc_mm_net": -5920,
+    "hormuz_days_closed": 286,
+    "verdict": "Strongly Bullish \u00b7 Acute Supply-Shock Risk (Glut Premature)"
   }
 ]
