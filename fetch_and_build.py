@@ -150,16 +150,17 @@ def _fetch_eia_api_v2_points(series_code: str, freq: str = "W") -> list[tuple[st
     api_key = os.environ.get("EIA_API_KEY", "").strip()
     if not api_key:
         return []
+    api_base = os.environ.get("EIA_API_BASE", "https://api.eia.gov").strip().rstrip("/")
     if freq == "D" and series_code in ("RBRTE", "RWTC"):
         url = (
-            "https://api.eia.gov/v2/petroleum/pri/spt/data/"
+            f"{api_base}/v2/petroleum/pri/spt/data/"
             f"?frequency=daily&data[0]=value&facets[series][]={urllib.parse.quote(series_code)}"
             "&sort[0][column]=period&sort[0][direction]=desc&length=300"
             f"&api_key={urllib.parse.quote(api_key)}"
         )
     else:
         url = (
-            f"https://api.eia.gov/v2/seriesid/PET.{urllib.parse.quote(series_code)}.{freq}"
+            f"{api_base}/v2/seriesid/PET.{urllib.parse.quote(series_code)}.{freq}"
             f"?api_key={urllib.parse.quote(api_key)}"
         )
 
