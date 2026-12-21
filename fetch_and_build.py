@@ -19,6 +19,7 @@ import datetime as dt
 import html as html_lib
 import io
 import json
+import os
 import re
 import sys
 import time
@@ -37,7 +38,10 @@ HISTORY_CSV = DATA_DIR / "weekly_history.csv"
 LATEST_JSON = DATA_DIR / "latest.json"
 DASHBOARD_HTML = BASE_DIR / "dashboard.html"
 
-UA = "Mozilla/5.0"
+UA = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
 MONTH_CODES = {
     1: "F", 2: "G", 3: "H", 4: "J", 5: "K", 6: "M",
     7: "N", 8: "Q", 9: "U", 10: "V", 11: "X", 12: "Z",
@@ -45,11 +49,27 @@ MONTH_CODES = {
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
-def fetch_bytes(url: str, timeout: int = 15, retries: int = 3) -> bytes:
+def _scrub_secret(msg: Any) -> str:
+    return re.sub(r"(api_key=)[^&\s\"']+", r"\1***", str(msg))
+
+
+def fetch_bytes(
+    url: str,
+    timeout: int = 15,
+    retries: int = 3,
+    headers: dict[str, str] | None = None,
+) -> bytes:
     last_err: Exception | None = None
+    req_headers = {
+        "User-Agent": UA,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    if headers:
+        req_headers.update(headers)
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+            req = urllib.request.Request(url, headers=req_headers)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.read()
         except urllib.error.HTTPError as e:
@@ -67,8 +87,13 @@ def fetch_bytes(url: str, timeout: int = 15, retries: int = 3) -> bytes:
     raise last_err  # type: ignore[misc]
 
 
-def fetch_text(url: str, timeout: int = 15, retries: int = 3) -> str:
-    return fetch_bytes(url, timeout=timeout, retries=retries).decode("utf-8", errors="replace")
+def fetch_text(
+    url: str,
+    timeout: int = 15,
+    retries: int = 3,
+    headers: dict[str, str] | None = None,
+) -> str:
+    return fetch_bytes(url, timeout=timeout, retries=retries, headers=headers).decode("utf-8", errors="replace")
 
 
 # ---------------------------------------------------------------------------
@@ -116,34 +141,71 @@ def fetch_yahoo_series(symbol: str, range_str: str = "1y", interval: str = "1d")
     }
 
 
+def _fetch_eia_api_v2_points(series_code: str, freq: str = "W") -> list[tuple[str, float]]:
+    """Fetch (ISO date, raw float value) pairs from official EIA Open Data API v2."""
+    api_key = os.environ.get("EIA_API_KEY", "").strip()
+    if not api_key:
+        return []
+    url = (
+        f"https://api.eia.gov/v2/seriesid/PET.{urllib.parse.quote(series_code)}.{freq}"
+        f"?api_key={urllib.parse.quote(api_key)}"
+    )
+    raw = fetch_text(url, timeout=20, retries=3, headers={"Accept": "application/json"})
+    payload = json.loads(raw)
+    rows = (payload.get("response") or {}).get("data") or []
+    pts: list[tuple[str, float]] = []
+    for row in rows:
+        period = str(row.get("period") or "").strip()
+        val_raw = row.get("value")
+        if not period or val_raw is None or val_raw == "":
+            continue
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", period):
+            continue
+        try:
+            pts.append((period, float(val_raw)))
+        except (TypeError, ValueError):
+            continue
+    pts.sort(key=lambda x: x[0])
+    return pts
+
+
 def fetch_eia_daily_spot_fallback(series_code: str, symbol_label: str) -> dict[str, Any]:
-    """Fallback to EIA daily spot price HTML table (RBRTE / RWTC) if Yahoo rate-limits."""
-    url = f"https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s={series_code}&f=D"
-    page = fetch_text(url, timeout=15)
-    points = []
-    for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
-        cells = [
-            re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", "", c))).strip()
-            for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row_html, re.S)
-        ]
-        if len(cells) < 2:
-            continue
-        m = re.match(r"^(\d{4})\s+([A-Za-z]{3})-\s*(\d{1,2})\s+to", cells[0])
-        if not m:
-            continue
-        year = int(m.group(1))
-        mon_idx = MONTH_NAMES.index(m.group(2)) + 1
-        start_day = int(m.group(3))
-        start_dt = dt.date(year, mon_idx, start_day)
-        for offset, val_str in enumerate(cells[1:6]):
-            val_str = val_str.replace(",", "").strip()
-            try:
-                val = float(val_str)
-                d = (start_dt + dt.timedelta(days=offset)).isoformat()
-                points.append({"date": d, "close": round(val, 2)})
-            except ValueError:
+    """Fallback to EIA daily spot price (API v2 if EIA_API_KEY is set, else HTML table)."""
+    points: list[dict[str, Any]] = []
+    if os.environ.get("EIA_API_KEY", "").strip():
+        try:
+            api_pts = _fetch_eia_api_v2_points(series_code, freq="D")
+            points = [{"date": d, "close": round(v, 2)} for d, v in api_pts]
+        except Exception as e:
+            print(f"    (EIA API v2 daily {series_code} warning: {_scrub_secret(e)}; trying HTML)")
+
+    if not points:
+        url = f"https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s={series_code}&f=D"
+        page = fetch_text(url, timeout=15, headers={"Referer": "https://www.eia.gov/dnav/pet/"})
+        for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
+            cells = [
+                re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", "", c))).strip()
+                for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row_html, re.S)
+            ]
+            if len(cells) < 2:
                 continue
-    points.sort(key=lambda x: x["date"])
+            m = re.match(r"^(\d{4})\s+([A-Za-z]{3})-\s*(\d{1,2})\s+to", cells[0])
+            if not m:
+                continue
+            year = int(m.group(1))
+            mon_idx = MONTH_NAMES.index(m.group(2)) + 1
+            start_day = int(m.group(3))
+            start_dt = dt.date(year, mon_idx, start_day)
+            for offset, val_str in enumerate(cells[1:6]):
+                val_str = val_str.replace(",", "").strip()
+                try:
+                    val = float(val_str)
+                    d = (start_dt + dt.timedelta(days=offset)).isoformat()
+                    points.append({"date": d, "close": round(val, 2)})
+                except ValueError:
+                    continue
+        points.sort(key=lambda x: x["date"])
+
     return {
         "symbol": symbol_label,
         "name": f"EIA Spot ({series_code})",
@@ -260,23 +322,65 @@ def fetch_prices_block() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 2. EIA Weekly Petroleum Status Report (HTML table parser, zero deps)
+# 2. EIA Weekly Petroleum Status Report (API v2 -> HTML -> cached fallback)
 # ---------------------------------------------------------------------------
 
-def fetch_eia_weekly_series(series_code: str, scale: float = 0.001) -> dict[str, Any]:
-    """
-    Parse EIA LeafHandler weekly HTML table.
-    Default scale=0.001 converts thousand barrels -> million barrels (or kb/d -> mb/d).
-    """
+def _load_cached_eia() -> dict[str, Any]:
+    if not LATEST_JSON.exists():
+        return {}
+    try:
+        data = json.loads(LATEST_JSON.read_text(encoding="utf-8"))
+        return data.get("eia") if isinstance(data, dict) and isinstance(data.get("eia"), dict) else {}
+    except Exception:
+        return {}
+
+
+def _format_eia_weekly_result(
+    series_code: str,
+    points: list[dict[str, Any]],
+    release_date: str | None = None,
+    next_release: str | None = None,
+    source: str = "eia",
+) -> dict[str, Any]:
+    points.sort(key=lambda x: x["date"])
+    latest = points[-1] if points else None
+    prev = points[-2] if len(points) >= 2 else None
+    yoy = points[-53] if len(points) >= 53 else None
+
+    # Derive standard Wednesday WPSR release dates when API v2 doesn't provide them
+    if latest and not release_date:
+        try:
+            wk_end = dt.date.fromisoformat(latest["date"])
+            rel_dt = wk_end + dt.timedelta(days=5)
+            nxt_dt = rel_dt + dt.timedelta(days=7)
+            release_date = f"{rel_dt.month}/{rel_dt.day}/{rel_dt.year}"
+            next_release = f"{nxt_dt.month}/{nxt_dt.day}/{nxt_dt.year}"
+        except ValueError:
+            pass
+
+    return {
+        "code": series_code,
+        "source": source,
+        "release_date": release_date,
+        "next_release": next_release,
+        "latest": latest,
+        "wow_change": round(latest["value"] - prev["value"], 2) if (latest and prev) else None,
+        "yoy_change": round(latest["value"] - yoy["value"], 2) if (latest and yoy) else None,
+        "yoy_pct": round(((latest["value"] - yoy["value"]) / yoy["value"]) * 100.0, 1) if (latest and yoy and yoy["value"]) else None,
+        "history": points[-104:],  # 2 years of weekly data
+    }
+
+
+def _fetch_eia_weekly_html(series_code: str, scale: float = 0.001) -> dict[str, Any]:
     url = f"https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s={series_code}&f=W"
-    page = fetch_text(url, timeout=15)
+    page = fetch_text(url, timeout=15, headers={"Referer": "https://www.eia.gov/dnav/pet/"})
 
     rel_match = re.search(r"Release Date:\s*([0-9/]+)", page)
     next_match = re.search(r"Next Release Date:\s*([0-9/]+)", page)
     release_date = rel_match.group(1) if rel_match else None
     next_release = next_match.group(1) if next_match else None
 
-    points = []
+    points: list[dict[str, Any]] = []
     for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
         cells = [
             re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", "", c))).strip()
@@ -302,31 +406,70 @@ def fetch_eia_weekly_series(series_code: str, scale: float = 0.001) -> dict[str,
             except ValueError:
                 continue
 
-    points.sort(key=lambda x: x["date"])
-    latest = points[-1] if points else None
-    prev = points[-2] if len(points) >= 2 else None
-    yoy = points[-53] if len(points) >= 53 else None
+    if not points:
+        raise RuntimeError(f"EIA HTML table returned no data points for {series_code}")
 
-    return {
-        "code": series_code,
-        "release_date": release_date,
-        "next_release": next_release,
-        "latest": latest,
-        "wow_change": round(latest["value"] - prev["value"], 2) if (latest and prev) else None,
-        "yoy_change": round(latest["value"] - yoy["value"], 2) if (latest and yoy) else None,
-        "yoy_pct": round(((latest["value"] - yoy["value"]) / yoy["value"]) * 100.0, 1) if (latest and yoy and yoy["value"]) else None,
-        "history": points[-104:],  # 2 years of weekly data
-    }
+    return _format_eia_weekly_result(
+        series_code, points, release_date=release_date, next_release=next_release, source="eia_html"
+    )
+
+
+def fetch_eia_weekly_series(
+    series_code: str,
+    scale: float = 0.001,
+    cached: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """
+    Fetch an EIA weekly petroleum series with 3-tier resilience:
+      1. Official EIA Open Data API v2 (when EIA_API_KEY env var is set)
+      2. EIA LeafHandler HTML table scraper
+      3. Previous cached snapshot from data/latest.json (avoids crashing the run)
+    Default scale=0.001 converts thousand barrels -> million barrels (or kb/d -> mb/d).
+    """
+    errors: list[str] = []
+
+    # Tier 1: Official EIA API v2
+    if os.environ.get("EIA_API_KEY", "").strip():
+        try:
+            time.sleep(0.25)
+            api_pts = _fetch_eia_api_v2_points(series_code, freq="W")
+            if api_pts:
+                points = [{"date": d, "value": round(v * scale, 2)} for d, v in api_pts]
+                return _format_eia_weekly_result(series_code, points, source="eia_api_v2")
+            errors.append("API v2 returned empty dataset")
+        except Exception as e:
+            errors.append(f"API v2: {_scrub_secret(e)}")
+
+    # Tier 2: HTML table scraper
+    try:
+        time.sleep(0.35)
+        return _fetch_eia_weekly_html(series_code, scale=scale)
+    except Exception as e:
+        errors.append(f"HTML: {_scrub_secret(e)}")
+
+    # Tier 3: Cached snapshot fallback
+    if cached and cached.get("latest"):
+        print(
+            f"    (EIA {series_code} fetch failed [{'; '.join(errors)}]; "
+            f"using cached data from {cached['latest'].get('date')})"
+        )
+        fallback = dict(cached)
+        fallback["source"] = "cached_fallback"
+        return fallback
+
+    raise RuntimeError(f"Failed to fetch EIA series {series_code}: {'; '.join(errors)}")
 
 
 def fetch_eia_block() -> dict[str, Any]:
-    print("  [2/4] Fetching EIA Weekly Petroleum Status Report (SPR, Crude, Distillates, Jet, Exports)...")
+    mode = "API v2 + HTML fallback" if os.environ.get("EIA_API_KEY", "").strip() else "HTML (set EIA_API_KEY for API v2)"
+    print(f"  [2/4] Fetching EIA Weekly Petroleum Status Report ({mode})...")
+    cached_eia = _load_cached_eia()
     return {
-        "spr": fetch_eia_weekly_series("WCSSTUS1", scale=0.001),          # Million barrels
-        "commercial_crude": fetch_eia_weekly_series("WCESTUS1", scale=0.001),  # Million barrels
-        "distillates": fetch_eia_weekly_series("WDISTUS1", scale=0.001),  # Million barrels
-        "jet_fuel": fetch_eia_weekly_series("WKJSTUS1", scale=0.001),     # Million barrels
-        "crude_exports": fetch_eia_weekly_series("WCREXUS2", scale=0.001), # Million bbl/d
+        "spr": fetch_eia_weekly_series("WCSSTUS1", scale=0.001, cached=cached_eia.get("spr")),          # Million barrels
+        "commercial_crude": fetch_eia_weekly_series("WCESTUS1", scale=0.001, cached=cached_eia.get("commercial_crude")),  # Million barrels
+        "distillates": fetch_eia_weekly_series("WDISTUS1", scale=0.001, cached=cached_eia.get("distillates")),  # Million barrels
+        "jet_fuel": fetch_eia_weekly_series("WKJSTUS1", scale=0.001, cached=cached_eia.get("jet_fuel")),     # Million barrels
+        "crude_exports": fetch_eia_weekly_series("WCREXUS2", scale=0.001, cached=cached_eia.get("crude_exports")), # Million bbl/d
     }
 
 

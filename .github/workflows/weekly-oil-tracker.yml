@@ -23,6 +23,8 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch live data and build dashboard
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: |
           python3 fetch_and_build.py
           cp dashboard.html index.html
