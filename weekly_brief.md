@@ -1,4 +1,4 @@
-# Weekly Oil Market Brief (2026-12-21 00:20 UTC)
+# Weekly Oil Market Brief (2026-12-21 00:25 UTC)
 
 **Composite Score:** `+74 / 100` — **Strongly Bullish**
 **Verdict:** Strongly Bullish · Acute Supply-Shock Risk (Glut Premature)
@@ -7,7 +7,7 @@
 
 > Composite Score: +74/100 (Strongly Bullish). Physical indicators (80 bull pts) outweigh paper/momentum drag (6 bear pts).
 
-- **Prices & Curve:** Prompt Brent sits at $90.72/bbl (Feb '27, active Feb '27 $90.72) and WTI at $81.74/bbl (Brent–WTI spread $8.98). Despite a -4.5% 30-day pullback in continuous futures, Brent's M1–M2 spread of +2.35/bbl signals steep backwardation (tight near-term physical barrels).
+- **Prices & Curve:** Prompt Brent sits at $90.73/bbl (Feb '27, active Feb '27 $90.73) and WTI at $81.74/bbl (Brent–WTI spread $8.99). Despite a -4.5% 30-day pullback in continuous futures, Brent's M1–M2 spread of +2.35/bbl signals steep backwardation (tight near-term physical barrels).
 - **SPR & Buffers:** U.S. SPR fell -3.39M bbl WoW to 267.1M bbl (-35.2% YoY), leaving virtually no emergency cushion. Commercial crude moved +2.37M to 424.6M bbl, while distillates sit at 112.7M (-3.5% YoY), jet fuel at 43.6M, and U.S. crude exports at 3.54 mb/d.
 - **Speculative Positioning:** CFTC Managed Money WTI net longs stand at -645 contracts (+7,030 WoW; 6th percentile YTD as of 2026-12-16). Positioning is heavily washed out, creating asymmetric upside squeeze risk on any fresh supply disruption.
 - **Chokepoints & Geopolitics:** Strait of Hormuz remains closed (Day 295, 1 transit vs ~85/d normal). Red Sea / KSA watch: "Yemen's Houthis threaten Saudi ports after Ras Isa operation." Supply/OPEC+ watch: "Oil markets face fragile surplus in 2027 amid persistent Gulf supply risks."
