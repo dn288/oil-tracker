@@ -1,33 +1,33 @@
 {
-  "generated_at_utc": "2026-12-21 00:25 UTC",
+  "generated_at_utc": "2026-12-21 00:41 UTC",
   "prices": {
-    "brent_prompt": 90.73,
+    "brent_prompt": 90.68,
     "brent_prompt_label": "Feb '27",
-    "brent_active": 90.73,
+    "brent_active": 90.68,
     "brent_active_label": "Feb '27",
-    "brent_continuous": 88.38,
-    "wti_prompt": 81.74,
+    "brent_continuous": 88.35,
+    "wti_prompt": 81.8,
     "wti_prompt_label": "Jan '27",
-    "brent_wti_spread": 8.99,
-    "brent_m1_m2": 2.35,
-    "brent_m2_m3": 2.15,
-    "wti_m1_m2": 0.53,
-    "brent_1w_pct": 4.25,
-    "brent_1m_pct": -4.53,
-    "brent_1y_pct": 45.75,
-    "wti_1w_pct": 4.76,
-    "wti_1m_pct": -3.3,
-    "wti_1y_pct": 43.13,
+    "brent_wti_spread": 8.88,
+    "brent_m1_m2": 2.33,
+    "brent_m2_m3": 2.12,
+    "wti_m1_m2": 0.58,
+    "brent_1w_pct": 4.21,
+    "brent_1m_pct": -4.56,
+    "brent_1y_pct": 45.7,
+    "wti_1w_pct": 4.77,
+    "wti_1m_pct": -3.29,
+    "wti_1y_pct": 43.14,
     "brent_curve": [
       {
         "symbol": "BZG27.NYM",
         "label": "Feb '27",
-        "price": 90.73
+        "price": 90.68
       },
       {
         "symbol": "BZH27.NYM",
         "label": "Mar '27",
-        "price": 88.38
+        "price": 88.35
       },
       {
         "symbol": "BZJ27.NYM",
@@ -54,12 +54,12 @@
       {
         "symbol": "CLF27.NYM",
         "label": "Jan '27",
-        "price": 81.74
+        "price": 81.8
       },
       {
         "symbol": "CLG27.NYM",
         "label": "Feb '27",
-        "price": 81.21
+        "price": 81.22
       },
       {
         "symbol": "CLH27.NYM",
@@ -74,12 +74,12 @@
       {
         "symbol": "CLK27.NYM",
         "label": "May '27",
-        "price": 78.3
+        "price": 78.32
       },
       {
         "symbol": "CLM27.NYM",
         "label": "Jun '27",
-        "price": 77.13
+        "price": 77.15
       }
     ],
     "daily_history": [
@@ -1159,9 +1159,9 @@
       },
       {
         "date": "2026-12-21",
-        "brent": 88.38,
-        "wti": 81.21,
-        "spread": 7.17
+        "brent": 88.35,
+        "wti": 81.22,
+        "spread": 7.13
       }
     ]
   },
@@ -3700,7 +3700,7 @@
       "days_closed": 295,
       "latest_transits": 1,
       "normal_transits": 85,
-      "summary_text": "Is the Strait of Hormuz open? Effectively no, it is closed to commercial shipping as of 21 December 2026. 1 ship transited on December 13 vs ~85/day normal. Brent $90.63. The page refreshes every 5 minutes and the Brent price updates every 10.",
+      "summary_text": "Is the Strait of Hormuz open? Effectively no, it is closed to commercial shipping as of 21 December 2026. 1 ship transited on December 13 vs ~85/day normal. Brent $90.68. The page refreshes every 5 minutes and the Brent price updates every 10.",
       "source": "https://straits.live/",
       "latest_transit_date": "December 13"
     },
@@ -3787,7 +3787,7 @@
     "signals": [
       {
         "pillar": "Physical Curve (Brent M1\u2013M2)",
-        "reading": "+$2.35/bbl backwardation",
+        "reading": "+$2.33/bbl backwardation",
         "stance": "Strongly Bullish (Tight)",
         "score": 25,
         "max_weight": 25,
@@ -3832,7 +3832,7 @@
       },
       {
         "pillar": "30-Day Price Momentum",
-        "reading": "Brent -4.5% (30d)",
+        "reading": "Brent -4.6% (30d)",
         "stance": "Neutral (Range-Bound)",
         "score": 0,
         "max_weight": 10,
@@ -3846,7 +3846,7 @@
     "bullets": [
       {
         "topic": "Prices & Curve",
-        "text": "Prompt Brent sits at $90.73/bbl (Feb '27, active Feb '27 $90.73) and WTI at $81.74/bbl (Brent\u2013WTI spread $8.99). Despite a -4.5% 30-day pullback in continuous futures, Brent's M1\u2013M2 spread of +2.35/bbl signals steep backwardation (tight near-term physical barrels)."
+        "text": "Prompt Brent sits at $90.68/bbl (Feb '27, active Feb '27 $90.68) and WTI at $81.80/bbl (Brent\u2013WTI spread $8.88). Despite a -4.6% 30-day pullback in continuous futures, Brent's M1\u2013M2 spread of +2.33/bbl signals steep backwardation (tight near-term physical barrels)."
       },
       {
         "topic": "SPR & Buffers",
