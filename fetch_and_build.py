@@ -21,6 +21,8 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import time
 import urllib.error
@@ -160,16 +162,53 @@ def _fetch_eia_api_v2_points(series_code: str, freq: str = "W") -> list[tuple[st
             f"https://api.eia.gov/v2/seriesid/PET.{urllib.parse.quote(series_code)}.{freq}"
             f"?api_key={urllib.parse.quote(api_key)}"
         )
+
+    raw: str | None = None
+    urllib_err: str | None = None
+    # Use a plain non-browser User-Agent to avoid Akamai TLS/JA3-vs-Chrome UA mismatch
+    api_req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "oil-tracker/1.0", "Accept": "application/json"},
+    )
     try:
-        raw = fetch_text(url, timeout=20, retries=3, headers={"Accept": "application/json"})
+        with urllib.request.urlopen(api_req, timeout=20) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:
         body = ""
         try:
-            body = _scrub_secret(e.read().decode("utf-8", errors="replace").strip()[:250])
+            body = _scrub_secret(e.read().decode("utf-8", errors="replace").strip()[:200])
         except Exception:
             pass
-        detail = f"HTTP {e.code} {e.reason}" + (f" ({body})" if body else "")
-        raise RuntimeError(detail) from e
+        urllib_err = f"urllib HTTP {e.code} {e.reason}" + (f" ({body})" if body else "")
+    except Exception as e:
+        urllib_err = f"urllib {_scrub_secret(e)}"
+
+    # If urllib was blocked (e.g. HTTP/1.1 fingerprint), retry with curl (HTTP/2)
+    if raw is None and shutil.which("curl"):
+        proc = subprocess.run(
+            [
+                "curl", "-sS", "--max-time", "20",
+                "-A", "oil-tracker/1.0",
+                "-H", "Accept: application/json",
+                "-w", "\n%{http_code}",
+                url,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        out = proc.stdout or ""
+        body_part, _, status_str = out.rpartition("\n")
+        if proc.returncode == 0 and status_str.strip() == "200":
+            raw = body_part
+        else:
+            curl_body = _scrub_secret((body_part or proc.stderr or "").strip()[:200])
+            raise RuntimeError(
+                f"{urllib_err}; curl HTTP {status_str.strip() or proc.returncode} ({curl_body})"
+            )
+
+    if raw is None:
+        raise RuntimeError(urllib_err or "EIA API v2 request failed")
 
     payload = json.loads(raw)
     rows = (payload.get("response") or {}).get("data") or []
