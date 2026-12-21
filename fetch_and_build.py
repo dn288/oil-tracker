@@ -108,7 +108,9 @@ def fetch_yahoo_series(symbol: str, range_str: str = "1y", interval: str = "1d")
     for host in hosts:
         url = f"https://{host}/v8/finance/chart/{urllib.parse.quote(symbol)}?range={range_str}&interval={interval}"
         try:
-            data = json.loads(fetch_text(url, timeout=12, retries=2))
+            data = json.loads(
+                fetch_text(url, timeout=12, retries=2, headers={"User-Agent": "Mozilla/5.0", "Accept": "*/*"})
+            )
             break
         except Exception as e:
             last_err = e
@@ -146,11 +148,29 @@ def _fetch_eia_api_v2_points(series_code: str, freq: str = "W") -> list[tuple[st
     api_key = os.environ.get("EIA_API_KEY", "").strip()
     if not api_key:
         return []
-    url = (
-        f"https://api.eia.gov/v2/seriesid/PET.{urllib.parse.quote(series_code)}.{freq}"
-        f"?api_key={urllib.parse.quote(api_key)}"
-    )
-    raw = fetch_text(url, timeout=20, retries=3, headers={"Accept": "application/json"})
+    if freq == "D" and series_code in ("RBRTE", "RWTC"):
+        url = (
+            "https://api.eia.gov/v2/petroleum/pri/spt/data/"
+            f"?frequency=daily&data[0]=value&facets[series][]={urllib.parse.quote(series_code)}"
+            "&sort[0][column]=period&sort[0][direction]=desc&length=300"
+            f"&api_key={urllib.parse.quote(api_key)}"
+        )
+    else:
+        url = (
+            f"https://api.eia.gov/v2/seriesid/PET.{urllib.parse.quote(series_code)}.{freq}"
+            f"?api_key={urllib.parse.quote(api_key)}"
+        )
+    try:
+        raw = fetch_text(url, timeout=20, retries=3, headers={"Accept": "application/json"})
+    except urllib.error.HTTPError as e:
+        body = ""
+        try:
+            body = _scrub_secret(e.read().decode("utf-8", errors="replace").strip()[:250])
+        except Exception:
+            pass
+        detail = f"HTTP {e.code} {e.reason}" + (f" ({body})" if body else "")
+        raise RuntimeError(detail) from e
+
     payload = json.loads(raw)
     rows = (payload.get("response") or {}).get("data") or []
     pts: list[tuple[str, float]] = []
@@ -169,8 +189,32 @@ def _fetch_eia_api_v2_points(series_code: str, freq: str = "W") -> list[tuple[st
     return pts
 
 
-def fetch_eia_daily_spot_fallback(series_code: str, symbol_label: str) -> dict[str, Any]:
-    """Fallback to EIA daily spot price (API v2 if EIA_API_KEY is set, else HTML table)."""
+def _load_cached_daily_price(field: str, symbol_label: str) -> dict[str, Any] | None:
+    if not LATEST_JSON.exists():
+        return None
+    try:
+        data = json.loads(LATEST_JSON.read_text(encoding="utf-8"))
+        hist = (data.get("prices") or {}).get("daily_history") or []
+        points = [
+            {"date": row["date"], "close": round(float(row[field]), 2)}
+            for row in hist
+            if row.get("date") and row.get(field) is not None
+        ]
+        if not points:
+            return None
+        return {
+            "symbol": symbol_label,
+            "name": f"Cached ({symbol_label})",
+            "price": points[-1]["close"],
+            "prev_close": points[-2]["close"] if len(points) >= 2 else None,
+            "series": points,
+        }
+    except Exception:
+        return None
+
+
+def fetch_eia_daily_spot_fallback(series_code: str, symbol_label: str, cache_field: str | None = None) -> dict[str, Any]:
+    """Fallback to EIA daily spot price (API v2 -> HTML table -> cached latest.json)."""
     points: list[dict[str, Any]] = []
     if os.environ.get("EIA_API_KEY", "").strip():
         try:
@@ -180,31 +224,40 @@ def fetch_eia_daily_spot_fallback(series_code: str, symbol_label: str) -> dict[s
             print(f"    (EIA API v2 daily {series_code} warning: {_scrub_secret(e)}; trying HTML)")
 
     if not points:
-        url = f"https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s={series_code}&f=D"
-        page = fetch_text(url, timeout=15, headers={"Referer": "https://www.eia.gov/dnav/pet/"})
-        for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
-            cells = [
-                re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", "", c))).strip()
-                for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row_html, re.S)
-            ]
-            if len(cells) < 2:
-                continue
-            m = re.match(r"^(\d{4})\s+([A-Za-z]{3})-\s*(\d{1,2})\s+to", cells[0])
-            if not m:
-                continue
-            year = int(m.group(1))
-            mon_idx = MONTH_NAMES.index(m.group(2)) + 1
-            start_day = int(m.group(3))
-            start_dt = dt.date(year, mon_idx, start_day)
-            for offset, val_str in enumerate(cells[1:6]):
-                val_str = val_str.replace(",", "").strip()
-                try:
-                    val = float(val_str)
-                    d = (start_dt + dt.timedelta(days=offset)).isoformat()
-                    points.append({"date": d, "close": round(val, 2)})
-                except ValueError:
+        try:
+            url = f"https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s={series_code}&f=D"
+            page = fetch_text(url, timeout=15, headers={"Referer": "https://www.eia.gov/dnav/pet/"})
+            for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
+                cells = [
+                    re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", "", c))).strip()
+                    for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row_html, re.S)
+                ]
+                if len(cells) < 2:
                     continue
-        points.sort(key=lambda x: x["date"])
+                m = re.match(r"^(\d{4})\s+([A-Za-z]{3})-\s*(\d{1,2})\s+to", cells[0])
+                if not m:
+                    continue
+                year = int(m.group(1))
+                mon_idx = MONTH_NAMES.index(m.group(2)) + 1
+                start_day = int(m.group(3))
+                start_dt = dt.date(year, mon_idx, start_day)
+                for offset, val_str in enumerate(cells[1:6]):
+                    val_str = val_str.replace(",", "").strip()
+                    try:
+                        val = float(val_str)
+                        d = (start_dt + dt.timedelta(days=offset)).isoformat()
+                        points.append({"date": d, "close": round(val, 2)})
+                    except ValueError:
+                        continue
+            points.sort(key=lambda x: x["date"])
+        except Exception as e:
+            print(f"    (EIA HTML daily {series_code} warning: {_scrub_secret(e)})")
+            if cache_field:
+                cached = _load_cached_daily_price(cache_field, symbol_label)
+                if cached:
+                    print(f"    (Using cached daily {cache_field} history through {cached['series'][-1]['date']})")
+                    return cached
+            raise
 
     return {
         "symbol": symbol_label,
@@ -261,12 +314,12 @@ def fetch_prices_block() -> dict[str, Any]:
         brent_cont = fetch_yahoo_series("BZ=F", "1y", "1d")
     except Exception as e:
         print(f"    (Yahoo BZ=F warning: {e}; using EIA RBRTE spot fallback)")
-        brent_cont = fetch_eia_daily_spot_fallback("RBRTE", "RBRTE")
+        brent_cont = fetch_eia_daily_spot_fallback("RBRTE", "RBRTE", cache_field="brent")
     try:
         wti_cont = fetch_yahoo_series("CL=F", "1y", "1d")
     except Exception as e:
         print(f"    (Yahoo CL=F warning: {e}; using EIA RWTC spot fallback)")
-        wti_cont = fetch_eia_daily_spot_fallback("RWTC", "RWTC")
+        wti_cont = fetch_eia_daily_spot_fallback("RWTC", "RWTC", cache_field="wti")
     brent_curve = fetch_forward_curve("BZ", ".NYM", 6)
     wti_curve = fetch_forward_curve("CL", ".NYM", 6)
 
