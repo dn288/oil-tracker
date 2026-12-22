@@ -55,6 +55,25 @@ def _scrub_secret(msg: Any) -> str:
     return re.sub(r"(api_key=)[^&\s\"']+", r"\1***", str(msg))
 
 
+def _load_dotenv(env_path: Path) -> None:
+    """Load key=value pairs from a local .env file without overriding existing env vars."""
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if key.startswith("export "):
+            key = key[7:].strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
 def fetch_bytes(
     url: str,
     timeout: int = 15,
@@ -158,6 +177,20 @@ def _fetch_eia_api_v2_points(series_code: str, freq: str = "W") -> list[tuple[st
             "&sort[0][column]=period&sort[0][direction]=desc&length=300"
             f"&api_key={urllib.parse.quote(api_key)}"
         )
+    elif freq == "W" and series_code in ("WCSSTUS1", "WCESTUS1", "WDISTUS1", "WKJSTUS1"):
+        url = (
+            f"{api_base}/v2/petroleum/stoc/wstk/data/"
+            f"?frequency=weekly&data[0]=value&facets[series][]={urllib.parse.quote(series_code)}"
+            "&sort[0][column]=period&sort[0][direction]=desc&length=120"
+            f"&api_key={urllib.parse.quote(api_key)}"
+        )
+    elif freq == "W" and series_code == "WCREXUS2":
+        url = (
+            f"{api_base}/v2/petroleum/move/wkly/data/"
+            f"?frequency=weekly&data[0]=value&facets[series][]={urllib.parse.quote(series_code)}"
+            "&sort[0][column]=period&sort[0][direction]=desc&length=120"
+            f"&api_key={urllib.parse.quote(api_key)}"
+        )
     else:
         url = (
             f"{api_base}/v2/seriesid/PET.{urllib.parse.quote(series_code)}.{freq}"
@@ -166,10 +199,9 @@ def _fetch_eia_api_v2_points(series_code: str, freq: str = "W") -> list[tuple[st
 
     raw: str | None = None
     urllib_err: str | None = None
-    # Use a plain non-browser User-Agent to avoid Akamai TLS/JA3-vs-Chrome UA mismatch
     api_req = urllib.request.Request(
         url,
-        headers={"User-Agent": "oil-tracker/1.0", "Accept": "application/json"},
+        headers={"Accept": "application/json"},
     )
     try:
         with urllib.request.urlopen(api_req, timeout=20) as resp:
@@ -184,12 +216,11 @@ def _fetch_eia_api_v2_points(series_code: str, freq: str = "W") -> list[tuple[st
     except Exception as e:
         urllib_err = f"urllib {_scrub_secret(e)}"
 
-    # If urllib was blocked (e.g. HTTP/1.1 fingerprint), retry with curl (HTTP/2)
+    # If urllib was blocked, retry with curl (HTTP/2)
     if raw is None and shutil.which("curl"):
         proc = subprocess.run(
             [
                 "curl", "-sS", "--max-time", "20",
-                "-A", "oil-tracker/1.0",
                 "-H", "Accept: application/json",
                 "-w", "\n%{http_code}",
                 url,
@@ -1767,6 +1798,7 @@ def render_dashboard_html(payload: dict[str, Any], standalone_fallback_css: bool
 
 
 def main() -> int:
+    _load_dotenv(BASE_DIR / ".env")
     print("Running Weekly Oil Market Tracker...")
     prices = fetch_prices_block()
     eia = fetch_eia_block()
