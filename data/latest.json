@@ -1,33 +1,33 @@
 {
-  "generated_at_utc": "2026-12-22 01:51 UTC",
+  "generated_at_utc": "2026-12-22 01:57 UTC",
   "prices": {
-    "brent_prompt": 90.22,
+    "brent_prompt": 90.25,
     "brent_prompt_label": "Feb '27",
-    "brent_active": 90.22,
+    "brent_active": 90.25,
     "brent_active_label": "Feb '27",
-    "brent_continuous": 88.17,
+    "brent_continuous": 88.24,
     "wti_prompt": 82.02,
     "wti_prompt_label": "Jan '27",
-    "brent_wti_spread": 8.2,
-    "brent_m1_m2": 2.05,
-    "brent_m2_m3": 1.51,
-    "wti_m1_m2": 0.73,
-    "brent_1w_pct": 6.01,
-    "brent_1m_pct": -4.75,
-    "brent_1y_pct": 45.4,
-    "wti_1w_pct": 6.81,
-    "wti_1m_pct": -3.24,
-    "wti_1y_pct": 43.21,
+    "brent_wti_spread": 8.23,
+    "brent_m1_m2": 2.01,
+    "brent_m2_m3": 1.58,
+    "wti_m1_m2": 0.71,
+    "brent_1w_pct": 6.1,
+    "brent_1m_pct": -4.68,
+    "brent_1y_pct": 45.51,
+    "wti_1w_pct": 6.87,
+    "wti_1m_pct": -3.18,
+    "wti_1y_pct": 43.3,
     "brent_curve": [
       {
         "symbol": "BZG27.NYM",
         "label": "Feb '27",
-        "price": 90.22
+        "price": 90.25
       },
       {
         "symbol": "BZH27.NYM",
         "label": "Mar '27",
-        "price": 88.17
+        "price": 88.24
       },
       {
         "symbol": "BZJ27.NYM",
@@ -59,17 +59,17 @@
       {
         "symbol": "CLG27.NYM",
         "label": "Feb '27",
-        "price": 81.29
+        "price": 81.31
       },
       {
         "symbol": "CLH27.NYM",
         "label": "Mar '27",
-        "price": 80.56
+        "price": 80.62
       },
       {
         "symbol": "CLJ27.NYM",
         "label": "Apr '27",
-        "price": 79.72
+        "price": 79.76
       },
       {
         "symbol": "CLK27.NYM",
@@ -79,7 +79,7 @@
       {
         "symbol": "CLM27.NYM",
         "label": "Jun '27",
-        "price": 77.75
+        "price": 77.71
       }
     ],
     "daily_history": [
@@ -1159,9 +1159,9 @@
       },
       {
         "date": "2026-12-22",
-        "brent": 88.17,
-        "wti": 81.26,
-        "spread": 6.91
+        "brent": 88.24,
+        "wti": 81.31,
+        "spread": 6.93
       }
     ]
   },
@@ -3700,7 +3700,7 @@
       "days_closed": 296,
       "latest_transits": null,
       "normal_transits": 85,
-      "summary_text": "Is the Strait of Hormuz open? Partially; commercial transit is running below normal as of 22 December 2026. UKMTO verified at least 174 transits through the Strait of Hormuz from December 10 to 16, about 80% below pre-war levels. Brent $90.70. The page refreshes every 5 minutes and the Brent price updates every 10.",
+      "summary_text": "Is the Strait of Hormuz open? Partially; commercial transit is running below normal as of 22 December 2026. UKMTO verified at least 174 transits through the Strait of Hormuz from December 10 to 16, about 80% below pre-war levels. Brent $90.39. The page refreshes every 5 minutes and the Brent price updates every 10.",
       "source": "https://straits.live/"
     },
     "headlines": [
@@ -3734,13 +3734,6 @@
       },
       {
         "tag": "Houthi / KSA",
-        "title": "Houthis Hit Saudi Red Sea Port as Attacks Intensify",
-        "source": "Crude Oil Prices Today | OilPrice.com",
-        "pub_date": "Mon, 21 Dec 2026",
-        "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNQ21fNTdNWEp0bDVjaHlEcTYtQ0NUWW8yYlhHaDBQUUlIX3BBZVVOeVhiUzdwWXFpLVQ2eEFrZUhuRXd3ZlRBZTRZVGRBSW9qZlpKc2RwRWZabVhraGd5X0JvbGxFVHRvYU9nd1QwQ0ltNGtsRXVGREs2SlNzeV9JQWswVmIxTTdYN0V4YURnczJ0REhMZ0l2TW5CaHE4WlhFVXBmaDRJUnhTSjDSAbABQVVfeXFMTy1DRkJKRUJWRWtuNjNJUU1sUlZoaS1HVWl2clJydGptVWtjMFRhRTMyeWw4ejZZVFY5Vkt5Tjh5SEpNZkxEMzhzWmpWclk1TDV0Tngwa1pLMVNmWEprbnpzSF9nSEJqeFVlUmZVOEpxbnNTdlBJQnJ6ZUxNMVl6QjladTdYcWJxRERxSHl0eTJ6emxmTzZ6OGx0ZTNOZEkxbTctUUhxdjhmbFJFWXVhdUc?oc=5"
-      },
-      {
-        "tag": "Houthi / KSA",
         "title": "Yemen's Houthis threaten Saudi ports after Ras Isa operation",
         "source": "Reuters",
         "pub_date": "Sat, 19 Dec 2026",
@@ -3759,6 +3752,13 @@
         "source": "Al Jazeera",
         "pub_date": "Sun, 20 Dec 2026",
         "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQVnFmb2ZhSnljX3pESVoyZExXTTdlbUwwZWpseXJGM1FHS0lQa2RRUHJwRVFSaGFybG4wS25rT1BJQ0RiQXlzNWJsMk9kdFJLMzl3NnJ0bW1UZndDd1ZsT3ZlTnJkNW5QQV9GMHJBNlh2SGczc3FTc1JuckVwVTlETU92LUpEbzFzQWhQeUhyRkZTZGZHeGpNRXNtZDBvcG1ySnRfbkhjc9IBrAFBVV95cUxPa3FpZm8tdERfakdRbE1abFNpdG1TbjUybXJ4c205R1ItWkxMT3REVXR4Y29aSU5yeUd0YXBGYVd5eHpzem5PdHpVbWhXelhGcllqdmw3dk9GUEZXbmZBNEJwNERHZW85X2tYVEdPSHRYV1Awck1lbGZ2WkhwWnFLZXhuNkdkb3Buc3F3czVid25aYVl6T01VN3hhdUx2SmlMckpvaUZLVDZrTE9R?oc=5"
+      },
+      {
+        "tag": "Houthi / KSA",
+        "title": "Houthis Declare Jeddah, Saudi Red Sea Ports Targets, Urge Evacuation",
+        "source": "The Defense Post",
+        "pub_date": "Sun, 20 Dec 2026",
+        "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxORlEwS3VoWjVMN2pJcGhFdmgtNm5uMVdJN3JrbU01MmVERld0OW90UWxKbUtyOWFkV3NWSzJLVVJVSENhS2NUNV9FX0dZR1ZKdnVvRm4ycHBFdzNqTDM3YWtLcGFDekp2RHVIT05sSjIyaTNyQzVyUjVDMGFuTW1KbGZza3VaUGFXbXdtZ0ZMOXpEMjR1aFNOM2RzclE2dHpzS3o3cXNwcHc?oc=5"
       },
       {
         "tag": "OPEC+ / Balance",
@@ -3786,7 +3786,7 @@
     "signals": [
       {
         "pillar": "Physical Curve (Brent M1\u2013M2)",
-        "reading": "+$2.05/bbl backwardation",
+        "reading": "+$2.01/bbl backwardation",
         "stance": "Strongly Bullish (Tight)",
         "score": 25,
         "max_weight": 25,
@@ -3831,7 +3831,7 @@
       },
       {
         "pillar": "30-Day Price Momentum",
-        "reading": "Brent -4.8% (30d)",
+        "reading": "Brent -4.7% (30d)",
         "stance": "Neutral (Range-Bound)",
         "score": 0,
         "max_weight": 10,
@@ -3845,7 +3845,7 @@
     "bullets": [
       {
         "topic": "Prices & Curve",
-        "text": "Prompt Brent sits at $90.22/bbl (Feb '27, active Feb '27 $90.22) and WTI at $82.02/bbl (Brent\u2013WTI spread $8.20). Despite a -4.8% 30-day pullback in continuous futures, Brent's M1\u2013M2 spread of +2.05/bbl signals steep backwardation (tight near-term physical barrels)."
+        "text": "Prompt Brent sits at $90.25/bbl (Feb '27, active Feb '27 $90.25) and WTI at $82.02/bbl (Brent\u2013WTI spread $8.23). Despite a -4.7% 30-day pullback in continuous futures, Brent's M1\u2013M2 spread of +2.01/bbl signals steep backwardation (tight near-term physical barrels)."
       },
       {
         "topic": "SPR & Buffers",
@@ -3857,7 +3857,7 @@
       },
       {
         "topic": "Chokepoints & Geopolitics",
-        "text": "Strait of Hormuz remains closed (Day 296, None transit vs ~85/d normal). Red Sea / KSA watch: \"Houthis Hit Saudi Red Sea Port as Attacks Intensify.\" Supply/OPEC+ watch: \"Oil prices fall on surplus concerns, even as Saudi Arabia cuts output.\""
+        "text": "Strait of Hormuz remains closed (Day 296, None transit vs ~85/d normal). Red Sea / KSA watch: \"Yemen's Houthis threaten Saudi ports after Ras Isa operation.\" Supply/OPEC+ watch: \"Oil prices fall on surplus concerns, even as Saudi Arabia cuts output.\""
       }
     ]
   }
